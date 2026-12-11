@@ -21,7 +21,10 @@ class AppConfig {
   final String authOrigin;
 
   factory AppConfig.fromEnvironment() => AppConfig.parse(
-    environment: const String.fromEnvironment('APP_ENV'),
+    environment: const String.fromEnvironment(
+      'APP_ENV',
+      defaultValue: 'development',
+    ),
     apiBaseUrl: const String.fromEnvironment('API_BASE_URL'),
     authOrigin: const String.fromEnvironment('AUTH_ORIGIN'),
   );
@@ -51,7 +54,16 @@ class AppConfig {
         'API_BASE_URL deve ser uma URL HTTP(S) válida, sem caminho.',
       );
     }
-    final origin = Uri.tryParse(authOrigin);
+    final configuredAuthOrigin = authOrigin.trim();
+    if (appEnvironment == AppEnvironment.production &&
+        configuredAuthOrigin.isEmpty) {
+      throw const ConfigurationException(
+        'AUTH_ORIGIN é obrigatório em production.',
+      );
+    }
+    final origin = configuredAuthOrigin.isEmpty
+        ? api
+        : Uri.tryParse(configuredAuthOrigin);
     if (origin == null ||
         !origin.hasAuthority ||
         !{'http', 'https'}.contains(origin.scheme) ||

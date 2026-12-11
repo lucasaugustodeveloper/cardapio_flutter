@@ -13,10 +13,10 @@ Aplicativo Android do Cardápio Digital, desenvolvido em Flutter e Dart. O app c
 
 ## Configuração do app
 
-Defina `APP_ENV` como `development`, `staging` ou `production`; `API_BASE_URL` como a origem da API, sem caminho; e `AUTH_ORIGIN` como a origem exata permitida pela API para refresh e logout. Em homologação e produção, ambas as URLs precisam usar HTTPS. Exemplo local, com endereços ilustrativos:
+`APP_ENV` assume `development` quando não é informado; defina-o explicitamente como `staging` ou `production` nos respectivos builds. `API_BASE_URL` é obrigatório e deve ser a origem da API, sem caminho. `AUTH_ORIGIN` é obrigatório em produção; em desenvolvimento e homologação, se omitido, usa a origem de `API_BASE_URL`. Informe-o explicitamente nesses ambientes se a API permitir outra origem. Em homologação e produção, ambas as URLs precisam usar HTTPS. Exemplo local, com endereços ilustrativos:
 
 ```sh
-flutter run --dart-define=APP_ENV=development --dart-define=API_BASE_URL=https://api.example.com --dart-define=AUTH_ORIGIN=https://app.example.com
+flutter run --dart-define=APP_ENV=development --dart-define=API_BASE_URL=http://10.0.2.2:3000
 ```
 
 O app informa a configuração ausente ou inválida na tela inicial. Não inclua credenciais nem URLs privadas no repositório. A sessão administrativa usa Bearer em memória e Flutter Secure Storage; o refresh cookie é gerenciado por `dio_cookie_manager`/`cookie_jar` com armazenamento seguro. O papel vem do login e é preservado no refresh. Tokens de acompanhamento e de participante ficam em chaves separadas.

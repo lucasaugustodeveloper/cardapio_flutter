@@ -8,7 +8,7 @@ Access tokens duram 15 minutos. Refresh tokens rotacionam a cada uso, com sete d
 
 ## Compatibilidade Android implementada
 
-As chamadas `POST /auth/refresh` e `POST /auth/logout` exigem um header `Origin` permitido pela configuração da API. O app Android deve enviar o valor de origem disponibilizado para o ambiente em que está conectado.
+As chamadas `POST /auth/refresh` e `POST /auth/logout` exigem um header `Origin` permitido pela configuração da API. Em desenvolvimento e homologação, `AUTH_ORIGIN` pode ser omitido e a origem de `API_BASE_URL` será usada; informe `AUTH_ORIGIN` quando a API tiver outra origem permitida. Em produção, `AUTH_ORIGIN` é obrigatório.
 
 O refresh token também é cookie HttpOnly. Dio usa `dio_cookie_manager` e `cookie_jar`, com dados do cookie persistidos através do Flutter Secure Storage. O app não copia o valor do refresh token para o estado de sessão nem armazena senha. O papel retornado no login é mantido pelo app quando o refresh retorna um novo access token sem papel.
 
@@ -32,6 +32,6 @@ O refresh token também é cookie HttpOnly. Dio usa `dio_cookie_manager` e `cook
 
 ## Configuração
 
-A URL base da API e o valor `Origin` permitido devem ser fornecidos por ambiente; nenhum endpoint ou segredo de produção deve ser fixado em código.
+A URL base da API deve ser fornecida por ambiente; em produção, o valor `Origin` permitido também deve ser fornecido como `AUTH_ORIGIN`. Nenhum endpoint ou segredo de produção deve ser fixado em código.
 
 Criação de conta, convite, recuperação de senha e opção “lembrar-me” não fazem parte do contrato atual.
