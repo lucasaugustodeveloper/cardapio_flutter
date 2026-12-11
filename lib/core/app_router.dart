@@ -1,0 +1,177 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'api_client.dart';
+import 'providers.dart';
+import 'route_guard.dart';
+
+final appRouterProvider = Provider<GoRouter>((ref) {
+  final refresh = ValueNotifier<int>(0);
+  ref.listen(sessionProvider, (_, _) => refresh.value++);
+  final router = GoRouter(
+    refreshListenable: refresh,
+    redirect: (context, state) =>
+        redirectForSession(state.uri.path, ref.read(sessionProvider)),
+    routes: [
+      GoRoute(path: '/', builder: (_, _) => const _HomePage()),
+      GoRoute(
+        path: '/carregando',
+        builder: (_, _) => const _PlaceholderPage(title: 'Carregando sessão'),
+      ),
+      GoRoute(path: '/login', builder: (_, _) => const LoginPage()),
+      GoRoute(
+        path: '/mesa/:token',
+        builder: (_, _) => const _PlaceholderPage(title: 'Mesa'),
+      ),
+      GoRoute(
+        path: '/cardapio',
+        builder: (_, _) => const _PlaceholderPage(title: 'Cardápio'),
+      ),
+      GoRoute(
+        path: '/sessao/:id',
+        builder: (_, _) => const _PlaceholderPage(title: 'Sessão da mesa'),
+      ),
+      GoRoute(
+        path: '/acompanhar/:id',
+        builder: (_, _) => const _PlaceholderPage(title: 'Acompanhar pedido'),
+      ),
+      GoRoute(
+        path: '/admin',
+        builder: (_, _) => const _StaffPage(title: 'Administração'),
+      ),
+      GoRoute(
+        path: '/salao',
+        builder: (_, _) => const _StaffPage(title: 'Salão'),
+      ),
+      GoRoute(
+        path: '/cozinha',
+        builder: (_, _) => const _StaffPage(title: 'Cozinha'),
+      ),
+    ],
+    errorBuilder: (_, _) =>
+        const _PlaceholderPage(title: 'Página não encontrada'),
+  );
+  ref.onDispose(() {
+    router.dispose();
+    refresh.dispose();
+  });
+  return router;
+});
+
+class _HomePage extends StatelessWidget {
+  const _HomePage();
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Cardápio Digital')),
+    body: Center(
+      child: TextButton(
+        onPressed: () => context.go('/login'),
+        child: const Text('Acesso da equipe'),
+      ),
+    ),
+  );
+}
+
+class _PlaceholderPage extends StatelessWidget {
+  const _PlaceholderPage({required this.title});
+  final String title;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(title)),
+    body: const Center(child: Text('Esta área ainda não está disponível.')),
+  );
+}
+
+class _StaffPage extends ConsumerWidget {
+  const _StaffPage({required this.title});
+  final String title;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
+    appBar: AppBar(
+      title: Text(title),
+      actions: [
+        IconButton(
+          tooltip: 'Sair',
+          onPressed: () => ref.read(sessionProvider.notifier).logout(),
+          icon: const Icon(Icons.logout),
+        ),
+      ],
+    ),
+    body: const Center(child: Text('Esta área ainda não está disponível.')),
+  );
+}
+
+class LoginPage extends ConsumerStatefulWidget {
+  const LoginPage({super.key});
+
+  @override
+  ConsumerState<LoginPage> createState() => _LoginPageState();
+}
+
+class _LoginPageState extends ConsumerState<LoginPage> {
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final session = ref.watch(sessionProvider);
+    final error = session.hasError ? session.error : null;
+    final message = error is DioException
+        ? ApiFailure.fromDio(error).message
+        : error == null
+        ? null
+        : 'Não foi possível entrar. Tente novamente.';
+    return Scaffold(
+      appBar: AppBar(title: const Text('Entrar')),
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 400),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextField(
+                    controller: _email,
+                    keyboardType: TextInputType.emailAddress,
+                    autofillHints: const [AutofillHints.email],
+                    decoration: const InputDecoration(labelText: 'E-mail'),
+                  ),
+                  TextField(
+                    controller: _password,
+                    obscureText: true,
+                    autofillHints: const [AutofillHints.password],
+                    decoration: const InputDecoration(labelText: 'Senha'),
+                  ),
+                  if (message != null) Text(message),
+                  const SizedBox(height: 16),
+                  FilledButton(
+                    onPressed: session.isLoading
+                        ? null
+                        : () => ref
+                              .read(sessionProvider.notifier)
+                              .login(_email.text.trim(), _password.text),
+                    child: const Text('Entrar'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
