@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('opens the Cardápio Digital app shell', (tester) async {
+  testWidgets('opens the table access screen in development', (tester) async {
     FlutterSecureStorage.setMockInitialValues({});
     final config = AppConfig.parse(
       environment: 'development',
@@ -15,9 +15,38 @@ void main() {
     await tester.pumpWidget(MyApp(config: config));
     await tester.pumpAndSettle();
 
-    expect(find.text('Cardápio Digital'), findsOneWidget);
+    expect(find.text('ACESSO PELA MESA'), findsOneWidget);
+    expect(find.text('Informe seus dados'), findsOneWidget);
+    expect(find.text('Token da mesa *', findRichText: true), findsOneWidget);
+    expect(find.text('Seu nome *', findRichText: true), findsOneWidget);
+    expect(find.text('Ver cardápio'), findsOneWidget);
+    expect(
+      tester
+          .widget<FilledButton>(
+            find.widgetWithText(FilledButton, 'Ver cardápio'),
+          )
+          .onPressed,
+      isNull,
+    );
     expect(find.byType(Scaffold), findsOneWidget);
     expect(find.byType(FloatingActionButton), findsNothing);
     expect(find.text('Flutter Demo Home Page'), findsNothing);
+  });
+
+  testWidgets('keeps the staff entry screen outside development', (
+    tester,
+  ) async {
+    FlutterSecureStorage.setMockInitialValues({});
+    final config = AppConfig.parse(
+      environment: 'staging',
+      apiBaseUrl: 'https://api.example.com',
+      authOrigin: 'https://app.example.com',
+    );
+    await tester.pumpWidget(MyApp(config: config));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Cardápio Digital'), findsOneWidget);
+    expect(find.text('Acesso da equipe'), findsOneWidget);
+    expect(find.text('Informe seus dados'), findsNothing);
   });
 }

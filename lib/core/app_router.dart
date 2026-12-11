@@ -4,11 +4,15 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'api_client.dart';
+import '../customer/customer_entry_page.dart';
 import '../customer/table_entry_page.dart';
+import 'app_config.dart';
 import 'providers.dart';
 import 'route_guard.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
+  final isDevelopment =
+      ref.watch(configProvider).environment == AppEnvironment.development;
   final refresh = ValueNotifier<int>(0);
   ref.listen(sessionProvider, (_, _) => refresh.value++);
   final router = GoRouter(
@@ -16,7 +20,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) =>
         redirectForSession(state.uri.path, ref.read(sessionProvider)),
     routes: [
-      GoRoute(path: '/', builder: (_, _) => const _HomePage()),
+      GoRoute(
+        path: '/',
+        builder: (_, _) =>
+            isDevelopment ? const CustomerEntryPage() : const _HomePage(),
+      ),
       GoRoute(
         path: '/carregando',
         builder: (_, _) => const _PlaceholderPage(title: 'Carregando sessão'),
