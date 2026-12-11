@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'api_client.dart';
+import '../customer/table_entry_page.dart';
 import 'providers.dart';
 import 'route_guard.dart';
 
@@ -23,7 +24,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/login', builder: (_, _) => const LoginPage()),
       GoRoute(
         path: '/mesa/:token',
-        builder: (_, _) => const _PlaceholderPage(title: 'Mesa'),
+        builder: (_, state) =>
+            TableEntryPage(token: state.pathParameters['token']!),
       ),
       GoRoute(
         path: '/cardapio',

@@ -52,11 +52,11 @@ Este backlog cobre somente o app Flutter Android. A API pronta é consumida conf
 
 ## 2. Cardápio e pedidos do cliente
 
-- [ ] **T1.1** Ler token do QR da mesa e resolver a mesa pela API
-  - [ ] Receber token por link `/mesa/{token}` e encaminhá-lo à tela do fluxo
-  - [ ] Consultar resolução da mesa antes de carregar o cardápio
-  - [ ] Exibir identificação retornada pela API e manter a mesa selecionada
-  - [ ] Tratar token inválido/inativo, falha de rede e tentativa de novamente
+- [x] **T1.1** Ler token do QR da mesa e resolver a mesa pela API
+  - [x] Receber token por link `/mesa/{token}` e encaminhá-lo à tela do fluxo
+  - [x] Consultar resolução da mesa antes de carregar o cardápio
+  - [x] Exibir identificação retornada pela API e manter a mesa selecionada
+  - [x] Tratar token inválido/inativo, falha de rede e tentativa de novamente
 - [ ] **T1.2** Carregar categorias e produtos, com estados de carregamento, erro, vazio e indisponibilidade
   - [ ] Buscar categorias e produtos públicos após resolver a mesa
   - [ ] Exibir categorias e produtos disponíveis conforme os dados recebidos
