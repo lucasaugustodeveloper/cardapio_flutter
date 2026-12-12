@@ -17,6 +17,8 @@ void main() {
   testWidgets('loads status and snapshot totals with a stored tracking token', (
     tester,
   ) async {
+    await tester.binding.setSurfaceSize(const Size(320, 700));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     const storage = FlutterSecureStorage();
     await CredentialStore(storage).saveTracking(orderId: 'o1', token: 'secret');
     final orders = _OrderRepositoryMock();
@@ -24,6 +26,7 @@ void main() {
       (_) async => const OrderView(
         id: 'o1',
         status: 'PREPARING',
+        table: TableReference(id: 't1', label: 'Mesa 7'),
         totalCents: 3250,
         items: [
           OrderItemView(
@@ -46,9 +49,14 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Em preparo'), findsOneWidget);
-    expect(find.text('Prato'), findsOneWidget);
-    expect(find.text('Total: R\$ 32,50'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    expect(find.text('Acompanhar pedido'), findsOneWidget);
+    expect(find.text('Mesa 7'), findsOneWidget);
+    expect(find.text('Preparando'), findsWidgets);
+    expect(find.text('1× Prato'), findsOneWidget);
+    expect(find.text('ITENS DO PEDIDO'), findsOneWidget);
+    expect(find.text('R\$ 32,50'), findsWidgets);
+    expect(find.text('Voltar ao cardápio'), findsOneWidget);
     verify(() => orders.tracking('o1', 'secret')).called(1);
   });
 

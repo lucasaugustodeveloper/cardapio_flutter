@@ -34,6 +34,20 @@ void main() {
   });
 
   test(
+    'keeps the customer name for the table after the session ends',
+    () async {
+      const storage = FlutterSecureStorage();
+      final store = CredentialStore(storage);
+      await store.saveTableCustomerName('qr-1', ' Ana ');
+      await store.clearTableParticipation('qr-1');
+      expect(
+        await CredentialStore(storage).readTableCustomerName('qr-1'),
+        'Ana',
+      );
+    },
+  );
+
+  test(
     'restores and clears table participation after an app restart',
     () async {
       const storage = FlutterSecureStorage();

@@ -96,6 +96,12 @@ class CredentialStore {
   Future<void> clearParticipant(String sessionId) =>
       _storage.delete(key: 'participant.$sessionId');
 
+  Future<void> saveTableCustomerName(String tableToken, String name) => _storage
+      .write(key: 'table.$tableToken.customer_name', value: name.trim());
+
+  Future<String?> readTableCustomerName(String tableToken) =>
+      _storage.read(key: 'table.$tableToken.customer_name');
+
   Future<void> saveTableParticipation({
     required String tableToken,
     required StoredTableParticipation participation,

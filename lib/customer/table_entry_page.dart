@@ -37,6 +37,7 @@ class _TableEntryPageState extends ConsumerState<TableEntryPage>
   final Map<String, int> _cart = {};
   StoredTableParticipation? _participation;
   TableSession? _session;
+  String? _customerName;
   bool _itemBusy = false;
   final Set<String> _unavailableIds = {};
   String? _latestOrderId;
@@ -54,6 +55,12 @@ class _TableEntryPageState extends ConsumerState<TableEntryPage>
   @override
   void initState() {
     super.initState();
+    final providedName = widget.customerName?.trim();
+    if (providedName != null && providedName.isNotEmpty) {
+      _customerName = providedName;
+    } else {
+      _loadCustomerName();
+    }
     WidgetsBinding.instance.addObserver(this);
     _table = _resolveTableAndLoadCategories();
     _loadLatestOrder();
@@ -112,6 +119,15 @@ class _TableEntryPageState extends ConsumerState<TableEntryPage>
     if (mounted) setState(() => _latestOrderId = id);
   }
 
+  Future<void> _loadCustomerName() async {
+    final name = await ref
+        .read(credentialStoreProvider)
+        .readTableCustomerName(widget.token);
+    if (mounted && _customerName == null && name?.isNotEmpty == true) {
+      setState(() => _customerName = name);
+    }
+  }
+
   Future<ResolvedTable> _resolveTableAndLoadCategories() async {
     late final ResolvedTable table;
     try {
@@ -125,6 +141,12 @@ class _TableEntryPageState extends ConsumerState<TableEntryPage>
       rethrow;
     }
     await ref.read(credentialStoreProvider).saveLatestTableToken(widget.token);
+    final providedName = widget.customerName?.trim();
+    if (providedName != null && providedName.isNotEmpty) {
+      await ref
+          .read(credentialStoreProvider)
+          .saveTableCustomerName(widget.token, providedName);
+    }
     if (mounted) {
       setState(() {
         _categories = _fetchCategories();
@@ -167,6 +189,7 @@ class _TableEntryPageState extends ConsumerState<TableEntryPage>
       if (mounted && !session.completed) {
         _applySession(session, saved);
       } else if (session.completed) {
+        await _rememberCustomerName(session, saved);
         await ref
             .read(credentialStoreProvider)
             .clearTableParticipation(widget.token);
@@ -195,7 +218,17 @@ class _TableEntryPageState extends ConsumerState<TableEntryPage>
     final own = session.participants
         .where((person) => person.id == participation.participantId)
         .firstOrNull;
+    final ownName = own?.name.trim();
+    if (ownName != null && ownName.isNotEmpty) {
+      unawaited(
+        ref
+            .read(credentialStoreProvider)
+            .saveTableCustomerName(widget.token, ownName)
+            .catchError((Object _) {}),
+      );
+    }
     setState(() {
+      if (ownName != null && ownName.isNotEmpty) _customerName = ownName;
       _session = session;
       _participation = participation;
       _cart.clear();
@@ -204,6 +237,22 @@ class _TableEntryPageState extends ConsumerState<TableEntryPage>
       }
     });
     _startSessionTimer();
+  }
+
+  Future<void> _rememberCustomerName(
+    TableSession session,
+    StoredTableParticipation participation,
+  ) async {
+    final name = session.participants
+        .where((person) => person.id == participation.participantId)
+        .firstOrNull
+        ?.name
+        .trim();
+    if (name == null || name.isEmpty) return;
+    await ref
+        .read(credentialStoreProvider)
+        .saveTableCustomerName(widget.token, name);
+    if (mounted) setState(() => _customerName = name);
   }
 
   Future<String?> _askName() async {
@@ -255,6 +304,7 @@ class _TableEntryPageState extends ConsumerState<TableEntryPage>
           if (mounted) _applySession(session, saved);
           return saved;
         }
+        await _rememberCustomerName(session, saved);
         await store.clearTableParticipation(widget.token);
       } on DioException catch (error) {
         if (error.response?.statusCode != 404) rethrow;
@@ -287,6 +337,8 @@ class _TableEntryPageState extends ConsumerState<TableEntryPage>
           tableToken: widget.token,
           participation: participation,
         );
+    await store.saveTableCustomerName(widget.token, name);
+    if (mounted) setState(() => _customerName = name);
     if (mounted) _applySession(joined, participation);
     return participation;
   }
@@ -484,8 +536,8 @@ class _TableEntryPageState extends ConsumerState<TableEntryPage>
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  widget.customerName?.trim().isNotEmpty == true
-                                      ? 'Olá, ${widget.customerName!.trim()}'
+                                  _customerName?.isNotEmpty == true
+                                      ? 'Olá, $_customerName'
                                       : 'Olá!',
                                   style: const TextStyle(
                                     color: _ink,
@@ -500,8 +552,8 @@ class _TableEntryPageState extends ConsumerState<TableEntryPage>
                             radius: 24,
                             backgroundColor: const Color(0xFFFAE8E0),
                             child: Text(
-                              widget.customerName?.trim().isNotEmpty == true
-                                  ? widget.customerName!.trim()[0].toUpperCase()
+                              _customerName?.isNotEmpty == true
+                                  ? _customerName![0].toUpperCase()
                                   : '•',
                               style: const TextStyle(
                                 color: _accent,

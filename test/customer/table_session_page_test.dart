@@ -72,10 +72,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Ana'), findsOneWidget);
-    expect(find.text('Bia'), findsOneWidget);
-    expect(find.text('Total: R\$ 42,50'), findsOneWidget);
-    await tester.tap(find.text('Confirmar pedido'));
+    expect(find.text('Meu pedido'), findsOneWidget);
+    expect(find.text('Mesa 4 · Ana'), findsOneWidget);
+    expect(find.text('Itens de Bia'), findsOneWidget);
+    expect(find.text('Itens (2)'), findsOneWidget);
+    expect(find.text('R\$ 42,50'), findsWidgets);
+    await tester.tap(find.text('Enviar para a cozinha'));
     await tester.pumpAndSettle();
     verify(() => repository.confirm('s1', 'secret', 3)).called(1);
     expect(
@@ -107,7 +109,7 @@ void main() {
     expect(
       tester
           .widget<FilledButton>(
-            find.widgetWithText(FilledButton, 'Confirmar pedido'),
+            find.widgetWithText(FilledButton, 'Enviar para a cozinha'),
           )
           .onPressed,
       isNull,
@@ -151,10 +153,59 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Confirmar pedido'));
+    await tester.tap(find.text('Enviar para a cozinha'));
     await tester.pumpAndSettle();
 
     expect(find.text('Indisponível · remova este item'), findsOneWidget);
     expect(find.text('Voltar ao cardápio'), findsOneWidget);
+  });
+
+  testWidgets('edits and removes an own item on a narrow screen', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(320, 700));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final repository = _TableRepositoryMock();
+    when(() => repository.session('s1', 'secret'))
+        .thenAnswer((_) async => session);
+    when(() => repository.setItem('s1', 'secret', 'food', 2))
+        .thenAnswer((_) async => session);
+    when(() => repository.removeItem('s1', 'secret', 'i1'))
+        .thenAnswer((_) async => session);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [tableRepositoryProvider.overrideWithValue(repository)],
+        child: const MaterialApp(
+          home: TableSessionPage(
+            sessionId: 's1',
+            participantId: 'p1',
+            participantToken: 'secret',
+            tableToken: 'qr',
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(tester.getSize(find.byTooltip('Voltar')), const Size(44, 44));
+    final price = tester.getTopLeft(find.text('R\$ 30,00'));
+    final edit = tester.getTopLeft(find.byTooltip('Editar Prato'));
+    final remove = tester.getTopLeft(find.byTooltip('Remover Prato'));
+    expect(edit.dy, greaterThan(price.dy));
+    expect(remove.dy, greaterThan(price.dy));
+    expect(edit.dx, greaterThan(price.dx - 10));
+
+    await tester.tap(find.byTooltip('Editar Prato'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Aumentar quantidade'));
+    await tester.pump();
+    await tester.tap(find.text('Salvar'));
+    await tester.pumpAndSettle();
+    verify(() => repository.setItem('s1', 'secret', 'food', 2)).called(1);
+
+    await tester.tap(find.byTooltip('Remover Prato'));
+    await tester.pumpAndSettle();
+    verify(() => repository.removeItem('s1', 'secret', 'i1')).called(1);
+    expect(tester.takeException(), isNull);
   });
 }

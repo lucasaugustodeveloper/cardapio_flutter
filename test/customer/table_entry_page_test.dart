@@ -81,6 +81,33 @@ void main() {
     );
   });
 
+  testWidgets('shows the saved customer initial when reopening the table', (
+    tester,
+  ) async {
+    final store = CredentialStore(const FlutterSecureStorage());
+    when(() => repository.resolveTable('qr-token'))
+        .thenAnswer((_) async => const ResolvedTable(label: 'Mesa 7'));
+    when(() => repository.categories()).thenAnswer((_) async => const []);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [menuRepositoryProvider.overrideWithValue(repository)],
+        child: const MaterialApp(
+          home: TableEntryPage(token: 'qr-token', customerName: 'Ana'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(await store.readTableCustomerName('qr-token'), 'Ana');
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await pumpPage(tester, 'qr-token');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Olá, Ana'), findsOneWidget);
+    expect(find.text('A'), findsOneWidget);
+  });
+
   testWidgets('filters visible products when a category is selected', (
     tester,
   ) async {
