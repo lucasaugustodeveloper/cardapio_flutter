@@ -20,7 +20,9 @@ class _CustomerEntryPageState extends State<CustomerEntryPage> {
   final _name = TextEditingController();
 
   bool get _canContinue =>
-      _token.text.trim().isNotEmpty && _name.text.trim().isNotEmpty;
+      _token.text.trim().isNotEmpty &&
+      _name.text.trim().isNotEmpty &&
+      _name.text.trim().length <= 120;
 
   @override
   void dispose() {
@@ -188,6 +190,7 @@ class _CustomerEntryPageState extends State<CustomerEntryPage> {
               hint: 'Ex.: Ana',
               icon: Icons.person_outline,
               capitalization: TextCapitalization.words,
+              maxLength: 120,
               textInputAction: TextInputAction.done,
               onSubmitted: (_) => _continue(),
             ),
@@ -217,10 +220,12 @@ class _CustomerEntryPageState extends State<CustomerEntryPage> {
     required String hint,
     required IconData icon,
     required TextCapitalization capitalization,
+    int? maxLength,
     TextInputAction textInputAction = TextInputAction.next,
     ValueChanged<String>? onSubmitted,
   }) => TextField(
     controller: controller,
+    maxLength: maxLength,
     textCapitalization: capitalization,
     textInputAction: textInputAction,
     onChanged: (_) => setState(() {}),

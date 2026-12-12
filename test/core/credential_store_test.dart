@@ -18,6 +18,7 @@ void main() {
 
     expect(await store.readAdmin(), isNull);
     expect(await store.readTracking('order-1'), 'tracking-token');
+    expect(await store.readLatestOrderId(), 'order-1');
     expect(await store.readParticipant('session-1'), 'participant-token');
   });
 
@@ -31,4 +32,29 @@ void main() {
     expect(restored?.role, 'OWNER');
     expect((await storage.readAll()).keys, isNot(contains('password')));
   });
+
+  test(
+    'restores and clears table participation after an app restart',
+    () async {
+      const storage = FlutterSecureStorage();
+      final store = CredentialStore(storage);
+      await store.saveTableParticipation(
+        tableToken: 'qr-1',
+        participation: const StoredTableParticipation(
+          sessionId: 's1',
+          participantId: 'p1',
+          token: 'secret',
+        ),
+      );
+
+      final restored = await CredentialStore(storage)
+          .readSessionParticipation('s1');
+      expect(restored?.$1, 'qr-1');
+      expect(restored?.$2.participantId, 'p1');
+      expect(restored?.$2.token, 'secret');
+
+      await store.clearTableParticipation('qr-1');
+      expect(await store.readSessionParticipation('s1'), isNull);
+    },
+  );
 }

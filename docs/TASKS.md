@@ -63,35 +63,35 @@ Este backlog cobre somente o app Flutter Android. A API pronta é consumida conf
   - [x] Implementar navegação por categorias e atualização do conteúdo
   - [x] Exibir estados de carregamento, erro recuperável e cardápio vazio
   - [x] Não apresentar campos que o contrato atual não fornece, como imagem e alérgenos
-- [ ] **T1.3** Implementar busca, detalhe de produto, modificadores e observações conforme os dados disponíveis
-  - [ ] Buscar produtos por nome e permitir filtrar pela categoria carregada
-  - [ ] Exibir detalhe com nome, descrição e preço formatado a partir do valor da API
-  - [ ] Restringir opções de detalhe e personalização aos campos realmente fornecidos pelo contrato
-  - [ ] Não oferecer modificadores ou observações por item até que o contrato da API os suporte
-- [ ] **T1.4** Implementar sessão compartilhada da mesa: entrada pelo nome, participantes e itens por participante
-  - [ ] Solicitar e validar nome do participante na interface
-  - [ ] Criar ou retomar a participação na sessão compartilhada da mesa
-  - [ ] Armazenar a credencial de participante com segurança e enviá-la no header exigido
-  - [ ] Exibir participantes, itens atribuídos e total compartilhado
-  - [ ] Permitir adicionar, alterar quantidade e remover itens do próprio participante
-  - [ ] Permitir sair da sessão e refletir a remoção dos itens próprios
-  - [ ] Atualizar sessão periodicamente e tratar mudanças de revisão/confirmação
-- [ ] **T1.5** Implementar confirmação da revisão atual e envio do pedido conforme o contrato da API
-  - [ ] Apresentar revisão completa do pedido compartilhado antes de confirmar
-  - [ ] Exibir valor e itens por participante, além do total compartilhado
-  - [ ] Enviar confirmação vinculada à revisão atual e informar confirmações pendentes
-  - [ ] Exibir o pedido criado quando a última confirmação concluir o checkout
-  - [ ] Evitar confirmação de sessão vazia e permitir revisar após alteração da revisão
-- [ ] **T1.6** Exibir status e erros de pedido; manter no app as informações necessárias para acompanhamento
-  - [ ] Guardar ID e token de acompanhamento retornados ao criar pedido
-  - [ ] Consultar acompanhamento enviando token somente no header
-  - [ ] Exibir status, itens e totais usando snapshots em centavos retornados pela API
-  - [ ] Tratar token inválido, pedido não encontrado, erro de rede e dados históricos nulos
-  - [ ] Disponibilizar nova tentativa e atualização do status durante o ciclo de vida do app
-- [ ] **T1.7** Tratar indisponibilidade de produtos durante a revisão e criação do pedido
-  - [ ] Interpretar resposta `409` e identificar produtos indisponíveis pelo campo retornado
-  - [ ] Sinalizar os itens afetados e permitir removê-los ou substituí-los no carrinho/sessão
-  - [ ] Recalcular a apresentação do total com base nos dados atuais da sessão
+- [x] **T1.3** Implementar busca, detalhe de produto, modificadores e observações conforme os dados disponíveis
+  - [x] Buscar produtos por nome e permitir filtrar pela categoria carregada
+  - [x] Exibir detalhe com nome, descrição e preço formatado a partir do valor da API
+  - [x] Restringir opções de detalhe e personalização aos campos realmente fornecidos pelo contrato
+  - [x] Não oferecer modificadores ou observações por item até que o contrato da API os suporte
+- [x] **T1.4** Implementar sessão compartilhada da mesa: entrada pelo nome, participantes e itens por participante
+  - [x] Solicitar e validar nome do participante na interface
+  - [x] Criar ou retomar a participação na sessão compartilhada da mesa
+  - [x] Armazenar a credencial de participante com segurança e enviá-la no header exigido
+  - [x] Exibir participantes, itens atribuídos e total compartilhado
+  - [x] Permitir adicionar, alterar quantidade e remover itens do próprio participante
+  - [x] Permitir sair da sessão e refletir a remoção dos itens próprios
+  - [x] Atualizar sessão periodicamente e tratar mudanças de revisão/confirmação
+- [x] **T1.5** Implementar confirmação da revisão atual e envio do pedido conforme o contrato da API
+  - [x] Apresentar revisão completa do pedido compartilhado antes de confirmar
+  - [x] Exibir valor e itens por participante, além do total compartilhado
+  - [x] Enviar confirmação vinculada à revisão atual e informar confirmações pendentes
+  - [x] Exibir o pedido criado quando a última confirmação concluir o checkout
+  - [x] Evitar confirmação de sessão vazia e permitir revisar após alteração da revisão
+- [x] **T1.6** Exibir status e erros de pedido; manter no app as informações necessárias para acompanhamento
+  - [x] Guardar ID e token de acompanhamento retornados ao criar pedido
+  - [x] Consultar acompanhamento enviando token somente no header
+  - [x] Exibir status, itens e totais usando snapshots em centavos retornados pela API
+  - [x] Tratar token inválido, pedido não encontrado, erro de rede e dados históricos nulos
+  - [x] Disponibilizar nova tentativa e atualização do status durante o ciclo de vida do app
+- [x] **T1.7** Tratar indisponibilidade de produtos durante a revisão e criação do pedido
+  - [x] Interpretar resposta `409` e identificar produtos indisponíveis pelo campo retornado
+  - [x] Sinalizar os itens afetados e permitir removê-los ou substituí-los no carrinho/sessão
+  - [x] Recalcular a apresentação do total com base nos dados atuais da sessão
 
 ## 3. Administração do cardápio
 

@@ -2,11 +2,15 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/api_client.dart';
 import '../core/api_models.dart';
+import '../core/credential_store.dart';
+import '../core/money.dart';
 import '../core/providers.dart';
+import 'table_session_page.dart';
 
 class TableEntryPage extends ConsumerStatefulWidget {
   const TableEntryPage({required this.token, this.customerName, super.key});
@@ -18,7 +22,8 @@ class TableEntryPage extends ConsumerStatefulWidget {
   ConsumerState<TableEntryPage> createState() => _TableEntryPageState();
 }
 
-class _TableEntryPageState extends ConsumerState<TableEntryPage> {
+class _TableEntryPageState extends ConsumerState<TableEntryPage>
+    with WidgetsBindingObserver {
   static const _background = Color(0xFFFAF6F2);
   static const _ink = Color(0xFF2D221E);
   static const _muted = Color(0xFF80746D);
@@ -30,9 +35,18 @@ class _TableEntryPageState extends ConsumerState<TableEntryPage> {
   String? _selectedCategoryId;
   final _search = TextEditingController();
   final Map<String, int> _cart = {};
+  StoredTableParticipation? _participation;
+  TableSession? _session;
+  bool _itemBusy = false;
+  final Set<String> _unavailableIds = {};
+  String? _latestOrderId;
+  Timer? _sessionTimer;
+  bool _sessionRefreshBusy = false;
 
   @override
   void dispose() {
+    _sessionTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
     _search.dispose();
     super.dispose();
   }
@@ -40,7 +54,62 @@ class _TableEntryPageState extends ConsumerState<TableEntryPage> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _table = _resolveTableAndLoadCategories();
+    _loadLatestOrder();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _refreshParticipation();
+      _startSessionTimer();
+    } else {
+      _sessionTimer?.cancel();
+    }
+  }
+
+  void _startSessionTimer() {
+    if (_participation == null || _sessionTimer?.isActive == true) return;
+    _sessionTimer = Timer.periodic(
+      const Duration(seconds: 15),
+      (_) => _refreshParticipation(),
+    );
+  }
+
+  Future<void> _refreshParticipation() async {
+    final participation = _participation;
+    if (participation == null || _sessionRefreshBusy || _itemBusy) return;
+    _sessionRefreshBusy = true;
+    try {
+      final session = await ref
+          .read(tableRepositoryProvider)
+          .session(participation.sessionId, participation.token);
+      if (session.completed) {
+        await ref
+            .read(credentialStoreProvider)
+            .clearTableParticipation(widget.token);
+        if (mounted) {
+          setState(() {
+            _participation = null;
+            _session = null;
+            _cart.clear();
+          });
+        }
+        _sessionTimer?.cancel();
+      } else if (mounted) {
+        _applySession(session, participation);
+      }
+    } catch (_) {
+      // A última sessão permanece visível até a próxima consulta ou ação.
+    } finally {
+      _sessionRefreshBusy = false;
+    }
+  }
+
+  Future<void> _loadLatestOrder() async {
+    final id = await ref.read(credentialStoreProvider).readLatestOrderId();
+    if (mounted) setState(() => _latestOrderId = id);
   }
 
   Future<ResolvedTable> _resolveTableAndLoadCategories() async {
@@ -51,6 +120,7 @@ class _TableEntryPageState extends ConsumerState<TableEntryPage> {
       setState(() {
         _categories = _fetchCategories();
       });
+      unawaited(_restoreParticipation());
     }
     return table;
   }
@@ -74,6 +144,235 @@ class _TableEntryPageState extends ConsumerState<TableEntryPage> {
     final future = ref.read(menuRepositoryProvider).categories();
     unawaited(future.then<void>((_) {}, onError: (Object _) {}));
     return future;
+  }
+
+  Future<void> _restoreParticipation() async {
+    final saved = await ref
+        .read(credentialStoreProvider)
+        .readTableParticipation(widget.token);
+    if (saved == null || !mounted) return;
+    try {
+      final session = await ref
+          .read(tableRepositoryProvider)
+          .session(saved.sessionId, saved.token);
+      if (mounted && !session.completed) {
+        _applySession(session, saved);
+      } else if (session.completed) {
+        await ref
+            .read(credentialStoreProvider)
+            .clearTableParticipation(widget.token);
+        if (mounted) {
+          setState(() {
+            _participation = null;
+            _session = null;
+            _cart.clear();
+          });
+        }
+        _sessionTimer?.cancel();
+      }
+    } on DioException catch (error) {
+      if (mounted && error.response?.statusCode == 404) {
+        await ref
+            .read(credentialStoreProvider)
+            .clearTableParticipation(widget.token);
+      }
+    }
+  }
+
+  void _applySession(
+    TableSession session,
+    StoredTableParticipation participation,
+  ) {
+    final own = session.participants
+        .where((person) => person.id == participation.participantId)
+        .firstOrNull;
+    setState(() {
+      _session = session;
+      _participation = participation;
+      _cart.clear();
+      for (final item in own?.items ?? <SessionItem>[]) {
+        _cart[item.productId] = item.quantity;
+      }
+    });
+    _startSessionTimer();
+  }
+
+  Future<String?> _askName() async {
+    final initial = widget.customerName?.trim() ?? '';
+    final controller = TextEditingController(
+      text: initial.length <= 120 ? initial : '',
+    );
+    final result = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Seu nome'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          maxLength: 120,
+          decoration: const InputDecoration(labelText: 'Nome'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () {
+              final name = controller.text.trim();
+              if (name.isNotEmpty && name.length <= 120) {
+                Navigator.pop(context, name);
+              }
+            },
+            child: const Text('Entrar na mesa'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    return result;
+  }
+
+  Future<StoredTableParticipation?> _ensureParticipation() async {
+    if (_participation case final current?) return current;
+    final store = ref.read(credentialStoreProvider);
+    final saved = await store.readTableParticipation(widget.token);
+    if (saved != null) {
+      try {
+        final session = await ref
+            .read(tableRepositoryProvider)
+            .session(saved.sessionId, saved.token);
+        if (!session.completed) {
+          if (mounted) _applySession(session, saved);
+          return saved;
+        }
+        await store.clearTableParticipation(widget.token);
+      } on DioException catch (error) {
+        if (error.response?.statusCode != 404) rethrow;
+        await store.clearTableParticipation(widget.token);
+      }
+    }
+    final initial = widget.customerName?.trim();
+    final name = initial != null && initial.isNotEmpty && initial.length <= 120
+        ? initial
+        : await _askName();
+    if (name == null || name.isEmpty || name.length > 120 || !mounted) {
+      return null;
+    }
+    final joined = await ref
+        .read(tableRepositoryProvider)
+        .join(widget.token, name);
+    final token = joined.participantToken;
+    final id = joined.participantId;
+    if (token == null || id == null) {
+      throw StateError('Credencial de participação ausente.');
+    }
+    final participation = StoredTableParticipation(
+      sessionId: joined.sessionId,
+      participantId: id,
+      token: token,
+    );
+    await ref
+        .read(credentialStoreProvider)
+        .saveTableParticipation(
+          tableToken: widget.token,
+          participation: participation,
+        );
+    if (mounted) _applySession(joined, participation);
+    return participation;
+  }
+
+  Future<void> _addProduct(MenuProduct product) async {
+    if (_itemBusy || _sessionRefreshBusy) return;
+    setState(() => _itemBusy = true);
+    try {
+      final participation = await _ensureParticipation();
+      if (participation == null) return;
+      final quantity = (_cart[product.id] ?? 0) + 1;
+      if (quantity > 99) return;
+      final session = await ref
+          .read(tableRepositoryProvider)
+          .setItem(
+            participation.sessionId,
+            participation.token,
+            product.id,
+            quantity,
+          );
+      if (mounted) _applySession(session, participation);
+    } catch (error) {
+      if (error is DioException && error.response?.statusCode == 409) {
+        final data = error.response?.data;
+        if (data is Map && data['unavailableProductIds'] is List) {
+          _unavailableIds.addAll(
+            (data['unavailableProductIds'] as List).whereType<String>(),
+          );
+        }
+      }
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              _unavailableIds.contains(product.id)
+                  ? '${product.name} está indisponível. Escolha outro item.'
+                  : error is DioException
+                  ? ApiFailure.fromDio(error).message
+                  : 'Não foi possível adicionar o item. Tente novamente.',
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _itemBusy = false);
+    }
+  }
+
+  Future<void> _decreaseProduct(MenuProduct product) async {
+    final participation = _participation;
+    final quantity = _cart[product.id] ?? 0;
+    if (_itemBusy ||
+        _sessionRefreshBusy ||
+        participation == null ||
+        quantity == 0) {
+      return;
+    }
+    final ownItems = _session?.participants
+        .where((person) => person.id == participation.participantId)
+        .expand((person) => person.items);
+    final item = ownItems
+        ?.where((item) => item.productId == product.id)
+        .firstOrNull;
+    if (item == null) return;
+    setState(() => _itemBusy = true);
+    try {
+      final repository = ref.read(tableRepositoryProvider);
+      final session = quantity == 1
+          ? await repository.removeItem(
+              participation.sessionId,
+              participation.token,
+              item.id,
+            )
+          : await repository.setItem(
+              participation.sessionId,
+              participation.token,
+              product.id,
+              quantity - 1,
+            );
+      if (mounted) _applySession(session, participation);
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              error is DioException
+                  ? ApiFailure.fromDio(error).message
+                  : 'Não foi possível atualizar o item. Tente novamente.',
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _itemBusy = false);
+    }
   }
 
   @override
@@ -136,13 +435,15 @@ class _TableEntryPageState extends ConsumerState<TableEntryPage> {
               (product.description?.toLowerCase().contains(query) ?? false),
         )
         .toList();
-    final cartProducts = products.where(
-      (product) => _cart.containsKey(product.id),
-    );
     final cartCount = _cart.values.fold<int>(0, (sum, count) => sum + count);
-    final cartTotal = cartProducts.fold<num>(
+    final ownItems =
+        _session?.participants
+            .where((person) => person.id == _participation?.participantId)
+            .expand((person) => person.items) ??
+        <SessionItem>[];
+    final cartTotalCents = ownItems.fold<int>(
       0,
-      (sum, product) => sum + product.price * _cart[product.id]!,
+      (sum, item) => sum + item.lineTotalCents,
     );
 
     return Center(
@@ -202,6 +503,24 @@ class _TableEntryPageState extends ConsumerState<TableEntryPage> {
                           ),
                         ],
                       ),
+                      if (_participation != null)
+                        TextButton.icon(
+                          onPressed: _openSession,
+                          icon: const Icon(Icons.groups_outlined),
+                          label: const Text('Pedido da mesa'),
+                        ),
+                      if (_session != null)
+                        Text(
+                          'Total da mesa: ${formatCents(_session!.totalCents)}',
+                        ),
+                      if (_latestOrderId != null)
+                        TextButton.icon(
+                          onPressed: () => context.push(
+                            '/acompanhar/${Uri.encodeComponent(_latestOrderId!)}',
+                          ),
+                          icon: const Icon(Icons.receipt_long_outlined),
+                          label: const Text('Acompanhar último pedido'),
+                        ),
                       const SizedBox(height: 18),
                       TextField(
                         controller: _search,
@@ -280,48 +599,52 @@ class _TableEntryPageState extends ConsumerState<TableEntryPage> {
                     elevation: 6,
                     child: InkWell(
                       borderRadius: BorderRadius.circular(40),
-                      onTap: () => _showCart(products),
+                      onTap: _showCart,
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 20,
+                          horizontal: 12,
                           vertical: 12,
                         ),
                         child: Row(
                           children: [
                             const CircleAvatar(
                               backgroundColor: _accent,
-                              radius: 20,
+                              radius: 16,
                               child: Icon(
                                 Icons.receipt_long,
                                 color: Colors.white,
-                                size: 20,
+                                size: 18,
                               ),
                             ),
-                            const SizedBox(width: 12),
+                            const SizedBox(width: 8),
                             const Expanded(
                               child: Text(
                                 'Meu pedido',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.w700,
-                                  fontSize: 17,
+                                  fontSize: 20,
                                 ),
                               ),
                             ),
                             Text(
                               '$cartCount ${cartCount == 1 ? 'item' : 'itens'}',
+                              maxLines: 1,
                               style: const TextStyle(
                                 color: Color(0xFFD8D0CB),
                                 fontSize: 14,
                               ),
                             ),
-                            const SizedBox(width: 12),
+                            const SizedBox(width: 8),
                             Text(
-                              _formatPrice(cartTotal),
+                              formatCents(cartTotalCents),
+                              maxLines: 1,
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w700,
-                                fontSize: 16,
+                                fontSize: 18,
                               ),
                             ),
                           ],
@@ -361,80 +684,84 @@ class _TableEntryPageState extends ConsumerState<TableEntryPage> {
   }
 
   Widget _productCard(MenuProduct product) {
-    final available = product.available;
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: _border),
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x12000000),
-            blurRadius: 3,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 96,
-            height: 96,
-            decoration: BoxDecoration(
-              color: available
-                  ? const Color(0xFFFAE8E0)
-                  : const Color(0xFFF5F5F5),
-              borderRadius: BorderRadius.circular(18),
+    final available =
+        product.available && !_unavailableIds.contains(product.id);
+    final quantity = _cart[product.id] ?? 0;
+    return InkWell(
+      onTap: () => _showDetail(product),
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border.all(color: _border),
+          borderRadius: BorderRadius.circular(22),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x12000000),
+              blurRadius: 3,
+              offset: Offset(0, 2),
             ),
-            child: Icon(
-              available ? Icons.restaurant : Icons.restaurant_menu,
-              size: 35,
-              color: available ? _accent : const Color(0xFFC4C4C4),
+          ],
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 96,
+              height: 96,
+              decoration: BoxDecoration(
+                color: available
+                    ? const Color(0xFFFAE8E0)
+                    : const Color(0xFFF5F5F5),
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Icon(
+                available ? Icons.restaurant : Icons.restaurant_menu,
+                size: 35,
+                color: available ? _accent : const Color(0xFFC4C4C4),
+              ),
             ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  product.name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: available ? _ink : const Color(0xFF898481),
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                if (product.description?.trim().isNotEmpty == true) ...[
-                  const SizedBox(height: 4),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   Text(
-                    product.description!,
+                    product.name,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: available ? _muted : const Color(0xFFADA7A2),
-                      fontSize: 13,
-                      height: 1.3,
+                      color: available ? _ink : const Color(0xFF898481),
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
-                ],
-                if (!available) ...[
-                  const SizedBox(height: 8),
-                  _tag(
-                    '⊘ ESGOTADO',
-                    const Color(0xFFF0F0F0),
-                    const Color(0xFF929292),
-                  ),
-                ],
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
+                  if (product.description?.trim().isNotEmpty == true) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      product.description!,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: available ? _muted : const Color(0xFFADA7A2),
+                        fontSize: 13,
+                        height: 1.3,
+                      ),
+                    ),
+                  ],
+                  if (!available) ...[
+                    const SizedBox(height: 8),
+                    _tag(
+                      '⊘ ESGOTADO',
+                      const Color(0xFFF0F0F0),
+                      const Color(0xFF929292),
+                    ),
+                  ],
+                  const SizedBox(height: 12),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
                         _formatPrice(product.price),
                         style: TextStyle(
                           color: available ? _ink : const Color(0xFFADA7A2),
@@ -442,35 +769,64 @@ class _TableEntryPageState extends ConsumerState<TableEntryPage> {
                           fontWeight: FontWeight.w800,
                         ),
                       ),
-                    ),
-                    IconButton.filled(
-                      tooltip: available
-                          ? 'Adicionar ${product.name}'
-                          : '${product.name} esgotado',
-                      onPressed: available
-                          ? () => setState(
-                              () => _cart.update(
-                                product.id,
-                                (count) => count + 1,
-                                ifAbsent: () => 1,
+                      const SizedBox(height: 4),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          if (quantity > 0) ...[
+                            IconButton.outlined(
+                              tooltip: 'Diminuir ${product.name}',
+                              onPressed: _itemBusy || _sessionRefreshBusy
+                                  ? null
+                                  : () => _decreaseProduct(product),
+                              style: IconButton.styleFrom(
+                                foregroundColor: _accent,
+                                minimumSize: const Size(40, 40),
                               ),
-                            )
-                          : null,
-                      style: IconButton.styleFrom(
-                        backgroundColor: _accent,
-                        disabledBackgroundColor: const Color(0xFFF3EEE9),
-                        foregroundColor: Colors.white,
-                        disabledForegroundColor: const Color(0xFFADA7A2),
-                        minimumSize: const Size(44, 44),
+                              icon: const Icon(Icons.remove),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                              ),
+                              child: Text(
+                                '$quantity',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ],
+                          IconButton.filled(
+                            tooltip: available
+                                ? 'Adicionar ${product.name}'
+                                : '${product.name} esgotado',
+                            onPressed:
+                                available &&
+                                    !_itemBusy &&
+                                    !_sessionRefreshBusy &&
+                                    quantity < 99 &&
+                                    !_unavailableIds.contains(product.id)
+                                ? () => _addProduct(product)
+                                : null,
+                            style: IconButton.styleFrom(
+                              backgroundColor: _accent,
+                              disabledBackgroundColor: const Color(0xFFF3EEE9),
+                              foregroundColor: Colors.white,
+                              disabledForegroundColor: const Color(0xFFADA7A2),
+                              minimumSize: const Size(44, 44),
+                            ),
+                            icon: const Icon(Icons.add),
+                          ),
+                        ],
                       ),
-                      icon: const Icon(Icons.add),
-                    ),
-                  ],
-                ),
-              ],
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -491,71 +847,51 @@ class _TableEntryPageState extends ConsumerState<TableEntryPage> {
     ),
   );
 
-  void _showCart(List<MenuProduct> products) {
-    showModalBottomSheet<void>(
+  void _showCart() => _openSession();
+
+  void _openSession() {
+    final participation = _participation;
+    if (participation == null) return;
+    context
+        .push(
+          '/sessao/${Uri.encodeComponent(participation.sessionId)}',
+          extra: TableSessionRouteData(
+            tableToken: widget.token,
+            participation: participation,
+          ),
+        )
+        .then((_) => _restoreParticipation());
+  }
+
+  void _showDetail(MenuProduct product) {
+    showDialog<void>(
       context: context,
-      showDragHandle: true,
-      builder: (context) => StatefulBuilder(
-        builder: (context, updateSheet) {
-          final selected = products
-              .where((product) => _cart.containsKey(product.id))
-              .toList();
-          final total = selected.fold<num>(
-            0,
-            (sum, product) => sum + product.price * _cart[product.id]!,
-          );
-          return SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Meu pedido',
-                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
-                  ),
-                  const SizedBox(height: 12),
-                  for (final product in selected)
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(product.name),
-                      subtitle: Text(
-                        '${_cart[product.id]} × ${_formatPrice(product.price)}',
-                      ),
-                      trailing: IconButton(
-                        tooltip: 'Remover um ${product.name}',
-                        icon: const Icon(Icons.remove_circle_outline),
-                        onPressed: () {
-                          setState(() {
-                            final count = _cart[product.id]!;
-                            if (count == 1) {
-                              _cart.remove(product.id);
-                            } else {
-                              _cart[product.id] = count - 1;
-                            }
-                          });
-                          updateSheet(() {});
-                          if (_cart.isEmpty) Navigator.of(context).pop();
-                        },
-                      ),
-                    ),
-                  const Divider(),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: Text(
-                      'Total: ${_formatPrice(total)}',
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+      builder: (context) => AlertDialog(
+        title: Text(product.name),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (product.description?.trim().isNotEmpty == true)
+              Text(product.description!),
+            const SizedBox(height: 12),
+            Text(formatCents(priceCents(product.price))),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Fechar'),
+          ),
+          if (product.available && !_unavailableIds.contains(product.id))
+            FilledButton(
+              onPressed: () {
+                Navigator.pop(context);
+                _addProduct(product);
+              },
+              child: const Text('Adicionar'),
             ),
-          );
-        },
+        ],
       ),
     );
   }

@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import 'api_client.dart';
 import '../customer/customer_entry_page.dart';
 import '../customer/table_entry_page.dart';
+import '../customer/table_session_page.dart';
+import '../customer/order_tracking_page.dart';
 import 'app_config.dart';
 import 'providers.dart';
 import 'route_guard.dart';
@@ -40,11 +42,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/cardapio', redirect: (_, _) => '/'),
       GoRoute(
         path: '/sessao/:id',
-        builder: (_, _) => const _PlaceholderPage(title: 'Sessão da mesa'),
+        builder: (_, state) => TableSessionLaunchPage(
+          sessionId: state.pathParameters['id']!,
+          routeData: state.extra is TableSessionRouteData
+              ? state.extra! as TableSessionRouteData
+              : null,
+        ),
       ),
       GoRoute(
         path: '/acompanhar/:id',
-        builder: (_, _) => const _PlaceholderPage(title: 'Acompanhar pedido'),
+        builder: (_, state) =>
+            OrderTrackingPage(orderId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/admin',
