@@ -26,6 +26,21 @@ class CredentialStore {
 
   static const _adminTokenKey = 'admin.access_token';
   static const _adminRoleKey = 'admin.role';
+  static const _latestTableTokenKey = 'table.latest_token';
+
+  Future<void> saveLatestTableToken(String token) =>
+      _storage.write(key: _latestTableTokenKey, value: token);
+
+  Future<String?> readLatestTableToken() async {
+    final token = await _storage.read(key: _latestTableTokenKey);
+    return token == null || token.isEmpty ? null : token;
+  }
+
+  Future<void> clearLatestTableToken(String token) async {
+    if (await readLatestTableToken() == token) {
+      await _storage.delete(key: _latestTableTokenKey);
+    }
+  }
 
   Future<void> saveAdmin({
     required String accessToken,
@@ -85,6 +100,7 @@ class CredentialStore {
     required String tableToken,
     required StoredTableParticipation participation,
   }) async {
+    await saveLatestTableToken(tableToken);
     await _storage.write(
       key: 'table.$tableToken.session',
       value: participation.sessionId,

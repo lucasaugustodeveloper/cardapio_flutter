@@ -57,4 +57,20 @@ void main() {
       expect(await store.readSessionParticipation('s1'), isNull);
     },
   );
+
+  test(
+    'restores the last table token and clears only the matching one',
+    () async {
+      const storage = FlutterSecureStorage();
+      final store = CredentialStore(storage);
+      await store.saveLatestTableToken('mesa-1');
+      expect(await CredentialStore(storage).readLatestTableToken(), 'mesa-1');
+
+      await store.clearLatestTableToken('mesa-2');
+      expect(await store.readLatestTableToken(), 'mesa-1');
+
+      await store.clearLatestTableToken('mesa-1');
+      expect(await store.readLatestTableToken(), isNull);
+    },
+  );
 }

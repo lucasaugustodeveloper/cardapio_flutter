@@ -19,8 +19,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   ref.listen(sessionProvider, (_, _) => refresh.value++);
   final router = GoRouter(
     refreshListenable: refresh,
-    redirect: (context, state) =>
-        redirectForSession(state.uri.path, ref.read(sessionProvider)),
+    redirect: (context, state) async {
+      final sessionRedirect = redirectForSession(
+        state.uri.path,
+        ref.read(sessionProvider),
+      );
+      if (sessionRedirect != null) return sessionRedirect;
+      if (state.uri.path != '/') return null;
+      final token = await ref
+          .read(credentialStoreProvider)
+          .readLatestTableToken();
+      return token == null ? null : '/mesa/${Uri.encodeComponent(token)}';
+    },
     routes: [
       GoRoute(
         path: '/',

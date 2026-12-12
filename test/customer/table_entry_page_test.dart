@@ -74,6 +74,11 @@ void main() {
     expect(find.text('Suco natural'), findsOneWidget);
     expect(find.text('Laranja espremida na hora'), findsOneWidget);
     expect(find.text('R\$ 12,50'), findsOneWidget);
+    expect(
+      await CredentialStore(const FlutterSecureStorage())
+          .readLatestTableToken(),
+      'qr-token',
+    );
   });
 
   testWidgets('filters visible products when a category is selected', (
@@ -452,6 +457,8 @@ void main() {
   });
 
   testWidgets('offers retry after table resolution fails', (tester) async {
+    final store = CredentialStore(const FlutterSecureStorage());
+    await store.saveLatestTableToken('inactive-token');
     var attempts = 0;
     when(() => repository.resolveTable('inactive-token')).thenAnswer((_) async {
       if (attempts++ == 0) {
@@ -480,6 +487,7 @@ void main() {
     );
     expect(find.text('Tentar novamente'), findsOneWidget);
     verify(() => repository.resolveTable('inactive-token')).called(1);
+    expect(await store.readLatestTableToken(), isNull);
 
     await tester.tap(find.text('Tentar novamente'));
     await tester.pumpAndSettle();

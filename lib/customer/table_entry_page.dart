@@ -113,9 +113,18 @@ class _TableEntryPageState extends ConsumerState<TableEntryPage>
   }
 
   Future<ResolvedTable> _resolveTableAndLoadCategories() async {
-    final table = await ref
-        .read(menuRepositoryProvider)
-        .resolveTable(widget.token);
+    late final ResolvedTable table;
+    try {
+      table = await ref.read(menuRepositoryProvider).resolveTable(widget.token);
+    } on DioException catch (error) {
+      if (error.response?.statusCode == 404) {
+        await ref
+            .read(credentialStoreProvider)
+            .clearLatestTableToken(widget.token);
+      }
+      rethrow;
+    }
+    await ref.read(credentialStoreProvider).saveLatestTableToken(widget.token);
     if (mounted) {
       setState(() {
         _categories = _fetchCategories();
@@ -629,22 +638,30 @@ class _TableEntryPageState extends ConsumerState<TableEntryPage>
                                 ),
                               ),
                             ),
-                            Text(
-                              '$cartCount ${cartCount == 1 ? 'item' : 'itens'}',
-                              maxLines: 1,
-                              style: const TextStyle(
-                                color: Color(0xFFD8D0CB),
-                                fontSize: 14,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              formatCents(cartTotalCents),
-                              maxLines: 1,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 18,
+                            Flexible(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      '$cartCount ${cartCount == 1 ? 'item' : 'itens'}',
+                                      style: const TextStyle(
+                                        color: Color(0xFFD8D0CB),
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      formatCents(cartTotalCents),
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 18,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ],
@@ -923,6 +940,13 @@ class _TableEntryPageState extends ConsumerState<TableEntryPage>
               onPressed: onRetry,
               child: const Text('Tentar novamente'),
             ),
+            if (notFound) ...[
+              const SizedBox(height: 8),
+              TextButton(
+                onPressed: () => context.go('/'),
+                child: const Text('Usar outra mesa'),
+              ),
+            ],
           ],
         ),
       ),
