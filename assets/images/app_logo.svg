@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="terracotta" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#E15B19"/><stop offset="1" stop-color="#B83B19"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#FFF5EC"/><stop offset="1" stop-color="#F6E8DD"/>
+    </linearGradient>
+  </defs>
+  <g fill="url(#terracotta)">
+    <path d="M88 144Q88 117 115 107L347 40Q384 29 384 68V112Q430 117 430 162V405Q430 448 387 448H131Q88 448 88 405Z"/>
+  </g>
+  <rect x="119" y="119" width="270" height="349" rx="40" fill="url(#paper)"/>
+  <g fill="url(#terracotta)">
+    <circle cx="256" cy="166" r="18"/>
+    <path d="M171 251C179 207 214 179 256 179S333 207 341 251Q342 255 337 255H175Q170 255 171 251Z"/>
+    <path d="M163 265Q256 279 349 265" fill="none" stroke="url(#terracotta)" stroke-width="21" stroke-linecap="round"/>
+    <rect x="160" y="313" width="184" height="18" rx="9"/>
+    <rect x="160" y="354" width="184" height="18" rx="9"/>
+    <rect x="160" y="395" width="126" height="18" rx="9"/>
+  </g>
+</svg>
