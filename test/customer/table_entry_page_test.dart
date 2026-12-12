@@ -63,7 +63,7 @@ void main() {
     ]);
     await tester.pumpAndSettle();
 
-    expect(find.text('Mesa 12'), findsOneWidget);
+    expect(find.text('MESA 12'), findsOneWidget);
     expect(find.text('Bebidas'), findsOneWidget);
     expect(find.text('Suco natural'), findsOneWidget);
     expect(find.text('Laranja espremida na hora'), findsOneWidget);
@@ -104,9 +104,51 @@ void main() {
     expect(find.text('Tostado'), findsNothing);
   });
 
-  testWidgets('shows an empty menu when there are no available products', (
+  testWidgets('searches products and updates the order summary', (
     tester,
   ) async {
+    when(() => repository.resolveTable('qr-token'))
+        .thenAnswer((_) async => const ResolvedTable(label: 'Mesa 7'));
+    when(() => repository.categories()).thenAnswer(
+      (_) async => const [
+        MenuCategory(
+          id: 'food',
+          name: 'Pratos',
+          products: [
+            MenuProduct(id: 'bowl', name: 'Bowl Vegano', price: 32),
+            MenuProduct(
+              id: 'risotto',
+              name: 'Risoto',
+              price: 58,
+              available: false,
+            ),
+          ],
+        ),
+      ],
+    );
+
+    await pumpPage(tester, 'qr-token');
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'bowl');
+    await tester.pump();
+    expect(find.text('Bowl Vegano'), findsOneWidget);
+    expect(find.text('Risoto'), findsNothing);
+
+    await tester.tap(find.byTooltip('Adicionar Bowl Vegano'));
+    await tester.pumpAndSettle();
+    expect(find.text('Meu pedido'), findsOneWidget);
+    expect(find.text('1 item'), findsOneWidget);
+    expect(find.text('R\$ 32,00'), findsWidgets);
+
+    await tester.tap(find.text('Meu pedido'));
+    await tester.pumpAndSettle();
+    expect(find.text('Total: R\$ 32,00'), findsOneWidget);
+    await tester.tap(find.byTooltip('Remover um Bowl Vegano'));
+    await tester.pumpAndSettle();
+    expect(find.text('Meu pedido'), findsNothing);
+  });
+
+  testWidgets('shows unavailable products as sold out', (tester) async {
     when(() => repository.resolveTable('qr-token'))
         .thenAnswer((_) async => const ResolvedTable(label: 'Mesa 12'));
     when(() => repository.categories()).thenAnswer(
@@ -129,9 +171,12 @@ void main() {
     await pumpPage(tester, 'qr-token');
     await tester.pumpAndSettle();
 
-    expect(find.text('Cardápio vazio'), findsOneWidget);
-    expect(find.text('Ainda não há produtos disponíveis.'), findsOneWidget);
-    expect(find.text('Produto indisponível'), findsNothing);
+    expect(find.text('Produto indisponível'), findsOneWidget);
+    expect(find.text('⊘ ESGOTADO'), findsOneWidget);
+    expect(
+      tester.widget<IconButton>(find.byType(IconButton).last).onPressed,
+      isNull,
+    );
   });
 
   testWidgets('offers retry when loading the public menu fails', (
@@ -209,7 +254,7 @@ void main() {
     await tester.tap(find.text('Tentar novamente'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Mesa 4'), findsOneWidget);
+    expect(find.text('MESA 4'), findsOneWidget);
     verify(() => repository.resolveTable('inactive-token')).called(1);
   });
 

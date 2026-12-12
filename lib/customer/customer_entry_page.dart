@@ -31,7 +31,11 @@ class _CustomerEntryPageState extends State<CustomerEntryPage> {
 
   void _continue() {
     if (!_canContinue) return;
-    context.go('/mesa/${Uri.encodeComponent(_token.text.trim())}');
+    context.go(
+      Uri.parse('/mesa/${Uri.encodeComponent(_token.text.trim())}')
+          .replace(queryParameters: {'nome': _name.text.trim()})
+          .toString(),
+    );
   }
 
   @override

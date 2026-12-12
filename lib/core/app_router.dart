@@ -32,8 +32,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/login', builder: (_, _) => const LoginPage()),
       GoRoute(
         path: '/mesa/:token',
-        builder: (_, state) =>
-            TableEntryPage(token: state.pathParameters['token']!),
+        builder: (_, state) => TableEntryPage(
+          token: state.pathParameters['token']!,
+          customerName: state.uri.queryParameters['nome'],
+        ),
       ),
       GoRoute(path: '/cardapio', redirect: (_, _) => '/'),
       GoRoute(

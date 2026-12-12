@@ -9,18 +9,33 @@ import '../core/api_models.dart';
 import '../core/providers.dart';
 
 class TableEntryPage extends ConsumerStatefulWidget {
-  const TableEntryPage({required this.token, super.key});
+  const TableEntryPage({required this.token, this.customerName, super.key});
 
   final String token;
+  final String? customerName;
 
   @override
   ConsumerState<TableEntryPage> createState() => _TableEntryPageState();
 }
 
 class _TableEntryPageState extends ConsumerState<TableEntryPage> {
+  static const _background = Color(0xFFFAF6F2);
+  static const _ink = Color(0xFF2D221E);
+  static const _muted = Color(0xFF80746D);
+  static const _accent = Color(0xFFC45639);
+  static const _border = Color(0xFFECE2D8);
+
   late Future<ResolvedTable> _table;
   Future<List<MenuCategory>>? _categories;
   String? _selectedCategoryId;
+  final _search = TextEditingController();
+  final Map<String, int> _cart = {};
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -63,7 +78,7 @@ class _TableEntryPageState extends ConsumerState<TableEntryPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Cardápio')),
+    backgroundColor: _background,
     body: SafeArea(
       child: FutureBuilder<ResolvedTable>(
         future: _table,
@@ -106,99 +121,441 @@ class _TableEntryPageState extends ConsumerState<TableEntryPage> {
   ) {
     final products = categories
         .expand((category) => category.products)
-        .where((product) => product.available)
-        .toList(growable: false);
-    final visibleProducts = _selectedCategoryId == null
-        ? products
-        : categories
-              .where((category) => category.id == _selectedCategoryId)
-              .expand((category) => category.products)
-              .where((product) => product.available)
-              .toList(growable: false);
+        .toList();
+    final query = _search.text.trim().toLowerCase();
+    final visibleProducts = categories
+        .where(
+          (category) =>
+              _selectedCategoryId == null || category.id == _selectedCategoryId,
+        )
+        .expand((category) => category.products)
+        .where(
+          (product) =>
+              query.isEmpty ||
+              product.name.toLowerCase().contains(query) ||
+              (product.description?.toLowerCase().contains(query) ?? false),
+        )
+        .toList();
+    final cartProducts = products.where(
+      (product) => _cart.containsKey(product.id),
+    );
+    final cartCount = _cart.values.fold<int>(0, (sum, count) => sum + count);
+    final cartTotal = cartProducts.fold<num>(
+      0,
+      (sum, product) => sum + product.price * _cart[product.id]!,
+    );
 
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 840),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: Stack(
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
-              child: Row(
+            Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  table.label.toUpperCase(),
+                                  style: const TextStyle(
+                                    color: _muted,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 1.4,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  widget.customerName?.trim().isNotEmpty == true
+                                      ? 'Olá, ${widget.customerName!.trim()}'
+                                      : 'Olá!',
+                                  style: const TextStyle(
+                                    color: _ink,
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          CircleAvatar(
+                            radius: 24,
+                            backgroundColor: const Color(0xFFFAE8E0),
+                            child: Text(
+                              widget.customerName?.trim().isNotEmpty == true
+                                  ? widget.customerName!.trim()[0].toUpperCase()
+                                  : '•',
+                              style: const TextStyle(
+                                color: _accent,
+                                fontSize: 20,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 18),
+                      TextField(
+                        controller: _search,
+                        onChanged: (_) => setState(() {}),
+                        decoration: InputDecoration(
+                          hintText: 'Buscar pratos e bebidas',
+                          hintStyle: const TextStyle(color: _muted),
+                          prefixIcon: const Icon(Icons.search, color: _muted),
+                          filled: true,
+                          fillColor: Colors.white,
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 15,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(28),
+                            borderSide: const BorderSide(color: _border),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(28),
+                            borderSide: const BorderSide(color: _border),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(28),
+                            borderSide: const BorderSide(color: _accent),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(
+                  height: 48,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    children: [
+                      _categoryChip('Todos', null),
+                      for (final category in categories)
+                        _categoryChip(category.name, category.id),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                const Divider(height: 1, color: _border),
+                Expanded(
+                  child: products.isEmpty
+                      ? const _EmptyMenu()
+                      : visibleProducts.isEmpty
+                      ? const _EmptyCategory()
+                      : ListView.separated(
+                          padding: EdgeInsets.fromLTRB(
+                            20,
+                            16,
+                            20,
+                            cartCount > 0 ? 100 : 24,
+                          ),
+                          itemCount: visibleProducts.length,
+                          separatorBuilder: (_, _) =>
+                              const SizedBox(height: 12),
+                          itemBuilder: (context, index) =>
+                              _productCard(visibleProducts[index]),
+                        ),
+                ),
+              ],
+            ),
+            if (cartCount > 0)
+              Positioned(
+                left: 20,
+                right: 20,
+                bottom: 20,
+                child: SafeArea(
+                  top: false,
+                  child: Material(
+                    color: _ink,
+                    borderRadius: BorderRadius.circular(40),
+                    elevation: 6,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(40),
+                      onTap: () => _showCart(products),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 12,
+                        ),
+                        child: Row(
+                          children: [
+                            const CircleAvatar(
+                              backgroundColor: _accent,
+                              radius: 20,
+                              child: Icon(
+                                Icons.receipt_long,
+                                color: Colors.white,
+                                size: 20,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            const Expanded(
+                              child: Text(
+                                'Meu pedido',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 17,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              '$cartCount ${cartCount == 1 ? 'item' : 'itens'}',
+                              style: const TextStyle(
+                                color: Color(0xFFD8D0CB),
+                                fontSize: 14,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Text(
+                              _formatPrice(cartTotal),
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 16,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _categoryChip(String label, String? id) {
+    final selected = _selectedCategoryId == id;
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: ChoiceChip(
+        label: Text(label),
+        selected: selected,
+        onSelected: (_) => setState(() => _selectedCategoryId = id),
+        showCheckmark: false,
+        backgroundColor: Colors.white,
+        selectedColor: _accent,
+        labelStyle: TextStyle(
+          color: selected ? Colors.white : _ink,
+          fontSize: 15,
+          fontWeight: FontWeight.w600,
+        ),
+        side: BorderSide(color: selected ? _accent : _border),
+        shape: const StadiumBorder(),
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+      ),
+    );
+  }
+
+  Widget _productCard(MenuProduct product) {
+    final available = product.available;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: _border),
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x12000000),
+            blurRadius: 3,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 96,
+            height: 96,
+            decoration: BoxDecoration(
+              color: available
+                  ? const Color(0xFFFAE8E0)
+                  : const Color(0xFFF5F5F5),
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Icon(
+              available ? Icons.restaurant : Icons.restaurant_menu,
+              size: 35,
+              color: available ? _accent : const Color(0xFFC4C4C4),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  product.name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: available ? _ink : const Color(0xFF898481),
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                if (product.description?.trim().isNotEmpty == true) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    product.description!,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: available ? _muted : const Color(0xFFADA7A2),
+                      fontSize: 13,
+                      height: 1.3,
+                    ),
+                  ),
+                ],
+                if (!available) ...[
+                  const SizedBox(height: 8),
+                  _tag(
+                    '⊘ ESGOTADO',
+                    const Color(0xFFF0F0F0),
+                    const Color(0xFF929292),
+                  ),
+                ],
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        _formatPrice(product.price),
+                        style: TextStyle(
+                          color: available ? _ink : const Color(0xFFADA7A2),
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    IconButton.filled(
+                      tooltip: available
+                          ? 'Adicionar ${product.name}'
+                          : '${product.name} esgotado',
+                      onPressed: available
+                          ? () => setState(
+                              () => _cart.update(
+                                product.id,
+                                (count) => count + 1,
+                                ifAbsent: () => 1,
+                              ),
+                            )
+                          : null,
+                      style: IconButton.styleFrom(
+                        backgroundColor: _accent,
+                        disabledBackgroundColor: const Color(0xFFF3EEE9),
+                        foregroundColor: Colors.white,
+                        disabledForegroundColor: const Color(0xFFADA7A2),
+                        minimumSize: const Size(44, 44),
+                      ),
+                      icon: const Icon(Icons.add),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _tag(String label, Color background, Color foreground) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+    decoration: BoxDecoration(
+      color: background,
+      borderRadius: BorderRadius.circular(20),
+    ),
+    child: Text(
+      label,
+      style: TextStyle(
+        color: foreground,
+        fontSize: 11,
+        fontWeight: FontWeight.w700,
+      ),
+    ),
+  );
+
+  void _showCart(List<MenuProduct> products) {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => StatefulBuilder(
+        builder: (context, updateSheet) {
+          final selected = products
+              .where((product) => _cart.containsKey(product.id))
+              .toList();
+          final total = selected.fold<num>(
+            0,
+            (sum, product) => sum + product.price * _cart[product.id]!,
+          );
+          return SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.table_restaurant_outlined, size: 28),
-                  const SizedBox(width: 12),
-                  Expanded(
+                  const Text(
+                    'Meu pedido',
+                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 12),
+                  for (final product in selected)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(product.name),
+                      subtitle: Text(
+                        '${_cart[product.id]} × ${_formatPrice(product.price)}',
+                      ),
+                      trailing: IconButton(
+                        tooltip: 'Remover um ${product.name}',
+                        icon: const Icon(Icons.remove_circle_outline),
+                        onPressed: () {
+                          setState(() {
+                            final count = _cart[product.id]!;
+                            if (count == 1) {
+                              _cart.remove(product.id);
+                            } else {
+                              _cart[product.id] = count - 1;
+                            }
+                          });
+                          updateSheet(() {});
+                          if (_cart.isEmpty) Navigator.of(context).pop();
+                        },
+                      ),
+                    ),
+                  const Divider(),
+                  Align(
+                    alignment: Alignment.centerRight,
                     child: Text(
-                      table.label,
-                      style: Theme.of(context).textTheme.titleLarge,
+                      'Total: ${_formatPrice(total)}',
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
-            if (products.isEmpty)
-              const Expanded(child: _EmptyMenu())
-            else ...[
-              SizedBox(
-                height: 52,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: ChoiceChip(
-                        label: const Text('Todos'),
-                        selected: _selectedCategoryId == null,
-                        onSelected: (_) => setState(() {
-                          _selectedCategoryId = null;
-                        }),
-                      ),
-                    ),
-                    for (final category in categories)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        child: ChoiceChip(
-                          label: Text(category.name),
-                          selected: _selectedCategoryId == category.id,
-                          onSelected: (_) => setState(() {
-                            _selectedCategoryId = category.id;
-                          }),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: visibleProducts.isEmpty
-                    ? const _EmptyCategory()
-                    : ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-                        itemCount: visibleProducts.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: 8),
-                        itemBuilder: (context, index) {
-                          final product = visibleProducts[index];
-                          return Card(
-                            child: ListTile(
-                              title: Text(product.name),
-                              subtitle:
-                                  product.description == null ||
-                                      product.description!.trim().isEmpty
-                                  ? null
-                                  : Text(product.description!),
-                              trailing: Text(
-                                _formatPrice(product.price),
-                                style: Theme.of(context).textTheme.titleMedium,
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-              ),
-            ],
-          ],
-        ),
+          );
+        },
       ),
     );
   }

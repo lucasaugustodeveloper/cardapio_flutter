@@ -49,7 +49,10 @@ void main() {
       tester.widget<TableEntryPage>(find.byType(TableEntryPage)).token,
       'ABC123',
     );
-    expect(find.text('Cardápio'), findsOneWidget);
+    expect(
+      tester.widget<TableEntryPage>(find.byType(TableEntryPage)).customerName,
+      'Ana',
+    );
     expect(find.byType(Scaffold), findsOneWidget);
     expect(find.byType(FloatingActionButton), findsNothing);
     expect(find.text('Flutter Demo Home Page'), findsNothing);
