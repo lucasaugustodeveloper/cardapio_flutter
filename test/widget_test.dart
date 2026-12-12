@@ -28,6 +28,24 @@ void main() {
           .onPressed,
       isNull,
     );
+
+    await tester.enterText(find.byType(TextField).at(0), 'ABC123');
+    await tester.enterText(find.byType(TextField).at(1), 'Ana');
+    await tester.pump();
+    expect(
+      tester
+          .widget<FilledButton>(
+            find.widgetWithText(FilledButton, 'Ver cardápio'),
+          )
+          .onPressed,
+      isNotNull,
+    );
+    await tester.tap(find.text('Ver cardápio'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('cardápio'), findsOneWidget);
+    expect(find.byType(Text), findsOneWidget);
+    expect(find.byType(AppBar), findsNothing);
     expect(find.byType(Scaffold), findsOneWidget);
     expect(find.byType(FloatingActionButton), findsNothing);
     expect(find.text('Flutter Demo Home Page'), findsNothing);

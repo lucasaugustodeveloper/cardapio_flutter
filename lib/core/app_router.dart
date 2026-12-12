@@ -35,10 +35,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (_, state) =>
             TableEntryPage(token: state.pathParameters['token']!),
       ),
-      GoRoute(
-        path: '/cardapio',
-        builder: (_, _) => const _PlaceholderPage(title: 'Cardápio'),
-      ),
+      GoRoute(path: '/cardapio', builder: (_, _) => const _MenuPage()),
       GoRoute(
         path: '/sessao/:id',
         builder: (_, _) => const _PlaceholderPage(title: 'Sessão da mesa'),
@@ -94,6 +91,14 @@ class _PlaceholderPage extends StatelessWidget {
     appBar: AppBar(title: Text(title)),
     body: const Center(child: Text('Esta área ainda não está disponível.')),
   );
+}
+
+class _MenuPage extends StatelessWidget {
+  const _MenuPage();
+
+  @override
+  Widget build(BuildContext context) =>
+      const Scaffold(body: Center(child: Text('cardápio')));
 }
 
 class _StaffPage extends ConsumerWidget {
