@@ -57,12 +57,12 @@ Este backlog cobre somente o app Flutter Android. A API pronta é consumida conf
   - [x] Consultar resolução da mesa antes de carregar o cardápio
   - [x] Exibir identificação retornada pela API e manter a mesa selecionada
   - [x] Tratar token inválido/inativo, falha de rede e tentativa de novamente
-- [ ] **T1.2** Carregar categorias e produtos, com estados de carregamento, erro, vazio e indisponibilidade
-  - [ ] Buscar categorias e produtos públicos após resolver a mesa
-  - [ ] Exibir categorias e produtos disponíveis conforme os dados recebidos
-  - [ ] Implementar navegação por categorias e atualização do conteúdo
-  - [ ] Exibir estados de carregamento, erro recuperável e cardápio vazio
-  - [ ] Não apresentar campos que o contrato atual não fornece, como imagem e alérgenos
+- [x] **T1.2** Carregar categorias e produtos, com estados de carregamento, erro, vazio e indisponibilidade
+  - [x] Buscar categorias e produtos públicos após resolver a mesa
+  - [x] Exibir categorias e produtos disponíveis conforme os dados recebidos
+  - [x] Implementar navegação por categorias e atualização do conteúdo
+  - [x] Exibir estados de carregamento, erro recuperável e cardápio vazio
+  - [x] Não apresentar campos que o contrato atual não fornece, como imagem e alérgenos
 - [ ] **T1.3** Implementar busca, detalhe de produto, modificadores e observações conforme os dados disponíveis
   - [ ] Buscar produtos por nome e permitir filtrar pela categoria carregada
   - [ ] Exibir detalhe com nome, descrição e preço formatado a partir do valor da API
