@@ -177,6 +177,8 @@ _OrderItemView _$OrderItemViewFromJson(Map<String, dynamic> json) =>
       name: json['name'] as String?,
       quantity: (json['quantity'] as num).toInt(),
       productNameSnapshot: json['productNameSnapshot'] as String?,
+      participantNameSnapshot: json['participantNameSnapshot'] as String?,
+      observation: json['observation'] as String?,
       unitPriceCents: (json['unitPriceCents'] as num?)?.toInt(),
       lineTotalCents: (json['lineTotalCents'] as num?)?.toInt(),
     );
@@ -188,13 +190,30 @@ Map<String, dynamic> _$OrderItemViewToJson(_OrderItemView instance) =>
       'name': instance.name,
       'quantity': instance.quantity,
       'productNameSnapshot': instance.productNameSnapshot,
+      'participantNameSnapshot': instance.participantNameSnapshot,
+      'observation': instance.observation,
       'unitPriceCents': instance.unitPriceCents,
       'lineTotalCents': instance.lineTotalCents,
     };
 
+_OrderParticipantView _$OrderParticipantViewFromJson(
+  Map<String, dynamic> json,
+) => _OrderParticipantView(
+  id: json['id'] as String,
+  name: json['name'] as String,
+);
+
+Map<String, dynamic> _$OrderParticipantViewToJson(
+  _OrderParticipantView instance,
+) => <String, dynamic>{'id': instance.id, 'name': instance.name};
+
 _OrderView _$OrderViewFromJson(Map<String, dynamic> json) => _OrderView(
   id: json['id'] as String,
   status: json['status'] as String,
+  customerName: json['customerName'] as String?,
+  createdAt: json['createdAt'] == null
+      ? null
+      : DateTime.parse(json['createdAt'] as String),
   items:
       (json['items'] as List<dynamic>?)
           ?.map((e) => OrderItemView.fromJson(e as Map<String, dynamic>))
@@ -206,17 +225,25 @@ _OrderView _$OrderViewFromJson(Map<String, dynamic> json) => _OrderView(
   table: json['table'] == null
       ? null
       : TableReference.fromJson(json['table'] as Map<String, dynamic>),
+  tableOrderParticipant: json['tableOrderParticipant'] == null
+      ? null
+      : OrderParticipantView.fromJson(
+          json['tableOrderParticipant'] as Map<String, dynamic>,
+        ),
 );
 
 Map<String, dynamic> _$OrderViewToJson(_OrderView instance) =>
     <String, dynamic>{
       'id': instance.id,
       'status': instance.status,
+      'customerName': instance.customerName,
+      'createdAt': instance.createdAt?.toIso8601String(),
       'items': instance.items,
       'subtotalCents': instance.subtotalCents,
       'totalCents': instance.totalCents,
       'trackingToken': instance.trackingToken,
       'table': instance.table,
+      'tableOrderParticipant': instance.tableOrderParticipant,
     };
 
 _AuthResponse _$AuthResponseFromJson(Map<String, dynamic> json) =>

@@ -9,6 +9,7 @@ import '../customer/table_entry_page.dart';
 import '../customer/table_session_page.dart';
 import '../customer/order_tracking_page.dart';
 import '../admin/category_management_page.dart';
+import '../staff/salon_page.dart';
 import 'app_config.dart';
 import 'providers.dart';
 import 'route_guard.dart';
@@ -75,7 +76,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/salao',
-        builder: (_, _) => const _StaffPage(title: 'Salão'),
+        builder: (_, _) => const SalonPage()
       ),
       GoRoute(
         path: '/cozinha',

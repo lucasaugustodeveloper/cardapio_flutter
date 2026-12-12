@@ -24,4 +24,11 @@ class OrderRepository {
     );
     return OrderView.fromJson(response.data!);
   }
+
+  Future<void> updateStatus(String orderId, String status) async {
+    await _dio.patch<Map<String, dynamic>>(
+      '/orders/${Uri.encodeComponent(orderId)}/status',
+      data: {'status': status},
+    );
+  }
 }

@@ -2869,7 +2869,7 @@ $TableReferenceCopyWith<$Res> get table {
 /// @nodoc
 mixin _$OrderItemView {
 
- String? get id; String? get productId; String? get name; int get quantity; String? get productNameSnapshot; int? get unitPriceCents; int? get lineTotalCents;
+ String? get id; String? get productId; String? get name; int get quantity; String? get productNameSnapshot; String? get participantNameSnapshot; String? get observation; int? get unitPriceCents; int? get lineTotalCents;
 /// Create a copy of OrderItemView
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -2883,20 +2883,20 @@ $OrderItemViewCopyWith<OrderItemView> get copyWith => _$OrderItemViewCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as OrderItemView;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OrderItemView&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.productId, _this.productId) || other.productId == _this.productId)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.quantity, _this.quantity) || other.quantity == _this.quantity)&&(identical(other.productNameSnapshot, _this.productNameSnapshot) || other.productNameSnapshot == _this.productNameSnapshot)&&(identical(other.unitPriceCents, _this.unitPriceCents) || other.unitPriceCents == _this.unitPriceCents)&&(identical(other.lineTotalCents, _this.lineTotalCents) || other.lineTotalCents == _this.lineTotalCents));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OrderItemView&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.productId, _this.productId) || other.productId == _this.productId)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.quantity, _this.quantity) || other.quantity == _this.quantity)&&(identical(other.productNameSnapshot, _this.productNameSnapshot) || other.productNameSnapshot == _this.productNameSnapshot)&&(identical(other.participantNameSnapshot, _this.participantNameSnapshot) || other.participantNameSnapshot == _this.participantNameSnapshot)&&(identical(other.observation, _this.observation) || other.observation == _this.observation)&&(identical(other.unitPriceCents, _this.unitPriceCents) || other.unitPriceCents == _this.unitPriceCents)&&(identical(other.lineTotalCents, _this.lineTotalCents) || other.lineTotalCents == _this.lineTotalCents));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as OrderItemView;
-  return Object.hash(runtimeType,_this.id,_this.productId,_this.name,_this.quantity,_this.productNameSnapshot,_this.unitPriceCents,_this.lineTotalCents);
+  return Object.hash(runtimeType,_this.id,_this.productId,_this.name,_this.quantity,_this.productNameSnapshot,_this.participantNameSnapshot,_this.observation,_this.unitPriceCents,_this.lineTotalCents);
 }
 
 @override
 String toString() {
   final _this = this as OrderItemView;
-  return 'OrderItemView(id: ${_this.id}, productId: ${_this.productId}, name: ${_this.name}, quantity: ${_this.quantity}, productNameSnapshot: ${_this.productNameSnapshot}, unitPriceCents: ${_this.unitPriceCents}, lineTotalCents: ${_this.lineTotalCents})';
+  return 'OrderItemView(id: ${_this.id}, productId: ${_this.productId}, name: ${_this.name}, quantity: ${_this.quantity}, productNameSnapshot: ${_this.productNameSnapshot}, participantNameSnapshot: ${_this.participantNameSnapshot}, observation: ${_this.observation}, unitPriceCents: ${_this.unitPriceCents}, lineTotalCents: ${_this.lineTotalCents})';
 }
 
 
@@ -2907,7 +2907,7 @@ abstract mixin class $OrderItemViewCopyWith<$Res>  {
   factory $OrderItemViewCopyWith(OrderItemView value, $Res Function(OrderItemView) _then) = _$OrderItemViewCopyWithImpl;
 @useResult
 $Res call({
- String? id, String? productId, String? name, int quantity, String? productNameSnapshot, int? unitPriceCents, int? lineTotalCents
+ String? id, String? productId, String? name, int quantity, String? productNameSnapshot, String? participantNameSnapshot, String? observation, int? unitPriceCents, int? lineTotalCents
 });
 
 
@@ -2924,13 +2924,15 @@ class _$OrderItemViewCopyWithImpl<$Res>
 
 /// Create a copy of OrderItemView
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? productId = freezed,Object? name = freezed,Object? quantity = null,Object? productNameSnapshot = freezed,Object? unitPriceCents = freezed,Object? lineTotalCents = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? productId = freezed,Object? name = freezed,Object? quantity = null,Object? productNameSnapshot = freezed,Object? participantNameSnapshot = freezed,Object? observation = freezed,Object? unitPriceCents = freezed,Object? lineTotalCents = freezed,}) {
   return _then(OrderItemView(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String?,productId: freezed == productId ? _self.productId : productId // ignore: cast_nullable_to_non_nullable
 as String?,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String?,quantity: null == quantity ? _self.quantity : quantity // ignore: cast_nullable_to_non_nullable
 as int,productNameSnapshot: freezed == productNameSnapshot ? _self.productNameSnapshot : productNameSnapshot // ignore: cast_nullable_to_non_nullable
+as String?,participantNameSnapshot: freezed == participantNameSnapshot ? _self.participantNameSnapshot : participantNameSnapshot // ignore: cast_nullable_to_non_nullable
+as String?,observation: freezed == observation ? _self.observation : observation // ignore: cast_nullable_to_non_nullable
 as String?,unitPriceCents: freezed == unitPriceCents ? _self.unitPriceCents : unitPriceCents // ignore: cast_nullable_to_non_nullable
 as int?,lineTotalCents: freezed == lineTotalCents ? _self.lineTotalCents : lineTotalCents // ignore: cast_nullable_to_non_nullable
 as int?,
@@ -3018,10 +3020,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? id,  String? productId,  String? name,  int quantity,  String? productNameSnapshot,  int? unitPriceCents,  int? lineTotalCents)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? id,  String? productId,  String? name,  int quantity,  String? productNameSnapshot,  String? participantNameSnapshot,  String? observation,  int? unitPriceCents,  int? lineTotalCents)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _OrderItemView() when $default != null:
-return $default(_that.id,_that.productId,_that.name,_that.quantity,_that.productNameSnapshot,_that.unitPriceCents,_that.lineTotalCents);case _:
+return $default(_that.id,_that.productId,_that.name,_that.quantity,_that.productNameSnapshot,_that.participantNameSnapshot,_that.observation,_that.unitPriceCents,_that.lineTotalCents);case _:
   return orElse();
 
 }
@@ -3039,10 +3041,10 @@ return $default(_that.id,_that.productId,_that.name,_that.quantity,_that.product
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? id,  String? productId,  String? name,  int quantity,  String? productNameSnapshot,  int? unitPriceCents,  int? lineTotalCents)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? id,  String? productId,  String? name,  int quantity,  String? productNameSnapshot,  String? participantNameSnapshot,  String? observation,  int? unitPriceCents,  int? lineTotalCents)  $default,) {final _that = this;
 switch (_that) {
 case _OrderItemView():
-return $default(_that.id,_that.productId,_that.name,_that.quantity,_that.productNameSnapshot,_that.unitPriceCents,_that.lineTotalCents);case _:
+return $default(_that.id,_that.productId,_that.name,_that.quantity,_that.productNameSnapshot,_that.participantNameSnapshot,_that.observation,_that.unitPriceCents,_that.lineTotalCents);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -3059,10 +3061,10 @@ return $default(_that.id,_that.productId,_that.name,_that.quantity,_that.product
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? id,  String? productId,  String? name,  int quantity,  String? productNameSnapshot,  int? unitPriceCents,  int? lineTotalCents)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? id,  String? productId,  String? name,  int quantity,  String? productNameSnapshot,  String? participantNameSnapshot,  String? observation,  int? unitPriceCents,  int? lineTotalCents)?  $default,) {final _that = this;
 switch (_that) {
 case _OrderItemView() when $default != null:
-return $default(_that.id,_that.productId,_that.name,_that.quantity,_that.productNameSnapshot,_that.unitPriceCents,_that.lineTotalCents);case _:
+return $default(_that.id,_that.productId,_that.name,_that.quantity,_that.productNameSnapshot,_that.participantNameSnapshot,_that.observation,_that.unitPriceCents,_that.lineTotalCents);case _:
   return null;
 
 }
@@ -3074,7 +3076,7 @@ return $default(_that.id,_that.productId,_that.name,_that.quantity,_that.product
 @JsonSerializable()
 
 class _OrderItemView implements OrderItemView {
-  const _OrderItemView({this.id, this.productId, this.name, required this.quantity, this.productNameSnapshot, this.unitPriceCents, this.lineTotalCents});
+  const _OrderItemView({this.id, this.productId, this.name, required this.quantity, this.productNameSnapshot, this.participantNameSnapshot, this.observation, this.unitPriceCents, this.lineTotalCents});
   factory _OrderItemView.fromJson(Map<String, dynamic> json) => _$OrderItemViewFromJson(json);
 
 @override final  String? id;
@@ -3082,6 +3084,8 @@ class _OrderItemView implements OrderItemView {
 @override final  String? name;
 @override final  int quantity;
 @override final  String? productNameSnapshot;
+@override final  String? participantNameSnapshot;
+@override final  String? observation;
 @override final  int? unitPriceCents;
 @override final  int? lineTotalCents;
 
@@ -3098,18 +3102,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OrderItemView&&(identical(other.id, id) || other.id == id)&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.name, name) || other.name == name)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.productNameSnapshot, productNameSnapshot) || other.productNameSnapshot == productNameSnapshot)&&(identical(other.unitPriceCents, unitPriceCents) || other.unitPriceCents == unitPriceCents)&&(identical(other.lineTotalCents, lineTotalCents) || other.lineTotalCents == lineTotalCents));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OrderItemView&&(identical(other.id, id) || other.id == id)&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.name, name) || other.name == name)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.productNameSnapshot, productNameSnapshot) || other.productNameSnapshot == productNameSnapshot)&&(identical(other.participantNameSnapshot, participantNameSnapshot) || other.participantNameSnapshot == participantNameSnapshot)&&(identical(other.observation, observation) || other.observation == observation)&&(identical(other.unitPriceCents, unitPriceCents) || other.unitPriceCents == unitPriceCents)&&(identical(other.lineTotalCents, lineTotalCents) || other.lineTotalCents == lineTotalCents));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,productId,name,quantity,productNameSnapshot,unitPriceCents,lineTotalCents);
+    return Object.hash(runtimeType,id,productId,name,quantity,productNameSnapshot,participantNameSnapshot,observation,unitPriceCents,lineTotalCents);
 }
 
 @override
 String toString() {
-    return 'OrderItemView(id: $id, productId: $productId, name: $name, quantity: $quantity, productNameSnapshot: $productNameSnapshot, unitPriceCents: $unitPriceCents, lineTotalCents: $lineTotalCents)';
+    return 'OrderItemView(id: $id, productId: $productId, name: $name, quantity: $quantity, productNameSnapshot: $productNameSnapshot, participantNameSnapshot: $participantNameSnapshot, observation: $observation, unitPriceCents: $unitPriceCents, lineTotalCents: $lineTotalCents)';
 }
 
 
@@ -3120,7 +3124,7 @@ abstract mixin class _$OrderItemViewCopyWith<$Res> implements $OrderItemViewCopy
   factory _$OrderItemViewCopyWith(_OrderItemView value, $Res Function(_OrderItemView) _then) = __$OrderItemViewCopyWithImpl;
 @override @useResult
 $Res call({
- String? id, String? productId, String? name, int quantity, String? productNameSnapshot, int? unitPriceCents, int? lineTotalCents
+ String? id, String? productId, String? name, int quantity, String? productNameSnapshot, String? participantNameSnapshot, String? observation, int? unitPriceCents, int? lineTotalCents
 });
 
 
@@ -3137,13 +3141,15 @@ class __$OrderItemViewCopyWithImpl<$Res>
 
 /// Create a copy of OrderItemView
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? productId = freezed,Object? name = freezed,Object? quantity = null,Object? productNameSnapshot = freezed,Object? unitPriceCents = freezed,Object? lineTotalCents = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? productId = freezed,Object? name = freezed,Object? quantity = null,Object? productNameSnapshot = freezed,Object? participantNameSnapshot = freezed,Object? observation = freezed,Object? unitPriceCents = freezed,Object? lineTotalCents = freezed,}) {
   return _then(_OrderItemView(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String?,productId: freezed == productId ? _self.productId : productId // ignore: cast_nullable_to_non_nullable
 as String?,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String?,quantity: null == quantity ? _self.quantity : quantity // ignore: cast_nullable_to_non_nullable
 as int,productNameSnapshot: freezed == productNameSnapshot ? _self.productNameSnapshot : productNameSnapshot // ignore: cast_nullable_to_non_nullable
+as String?,participantNameSnapshot: freezed == participantNameSnapshot ? _self.participantNameSnapshot : participantNameSnapshot // ignore: cast_nullable_to_non_nullable
+as String?,observation: freezed == observation ? _self.observation : observation // ignore: cast_nullable_to_non_nullable
 as String?,unitPriceCents: freezed == unitPriceCents ? _self.unitPriceCents : unitPriceCents // ignore: cast_nullable_to_non_nullable
 as int?,lineTotalCents: freezed == lineTotalCents ? _self.lineTotalCents : lineTotalCents // ignore: cast_nullable_to_non_nullable
 as int?,
@@ -3155,9 +3161,282 @@ as int?,
 
 
 /// @nodoc
+mixin _$OrderParticipantView {
+
+ String get id; String get name;
+/// Create a copy of OrderParticipantView
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$OrderParticipantViewCopyWith<OrderParticipantView> get copyWith => _$OrderParticipantViewCopyWithImpl<OrderParticipantView>(this as OrderParticipantView, _$identity);
+
+  /// Serializes this OrderParticipantView to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as OrderParticipantView;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OrderParticipantView&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as OrderParticipantView;
+  return Object.hash(runtimeType,_this.id,_this.name);
+}
+
+@override
+String toString() {
+  final _this = this as OrderParticipantView;
+  return 'OrderParticipantView(id: ${_this.id}, name: ${_this.name})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $OrderParticipantViewCopyWith<$Res>  {
+  factory $OrderParticipantViewCopyWith(OrderParticipantView value, $Res Function(OrderParticipantView) _then) = _$OrderParticipantViewCopyWithImpl;
+@useResult
+$Res call({
+ String id, String name
+});
+
+
+
+
+}
+/// @nodoc
+class _$OrderParticipantViewCopyWithImpl<$Res>
+    implements $OrderParticipantViewCopyWith<$Res> {
+  _$OrderParticipantViewCopyWithImpl(this._self, this._then);
+
+  final OrderParticipantView _self;
+  final $Res Function(OrderParticipantView) _then;
+
+/// Create a copy of OrderParticipantView
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,}) {
+  return _then(OrderParticipantView(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [OrderParticipantView].
+extension OrderParticipantViewPatterns on OrderParticipantView {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _OrderParticipantView value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _OrderParticipantView() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _OrderParticipantView value)  $default,){
+final _that = this;
+switch (_that) {
+case _OrderParticipantView():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _OrderParticipantView value)?  $default,){
+final _that = this;
+switch (_that) {
+case _OrderParticipantView() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _OrderParticipantView() when $default != null:
+return $default(_that.id,_that.name);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name)  $default,) {final _that = this;
+switch (_that) {
+case _OrderParticipantView():
+return $default(_that.id,_that.name);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name)?  $default,) {final _that = this;
+switch (_that) {
+case _OrderParticipantView() when $default != null:
+return $default(_that.id,_that.name);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _OrderParticipantView implements OrderParticipantView {
+  const _OrderParticipantView({required this.id, required this.name});
+  factory _OrderParticipantView.fromJson(Map<String, dynamic> json) => _$OrderParticipantViewFromJson(json);
+
+@override final  String id;
+@override final  String name;
+
+/// Create a copy of OrderParticipantView
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$OrderParticipantViewCopyWith<_OrderParticipantView> get copyWith => __$OrderParticipantViewCopyWithImpl<_OrderParticipantView>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$OrderParticipantViewToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OrderParticipantView&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,id,name);
+}
+
+@override
+String toString() {
+    return 'OrderParticipantView(id: $id, name: $name)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$OrderParticipantViewCopyWith<$Res> implements $OrderParticipantViewCopyWith<$Res> {
+  factory _$OrderParticipantViewCopyWith(_OrderParticipantView value, $Res Function(_OrderParticipantView) _then) = __$OrderParticipantViewCopyWithImpl;
+@override @useResult
+$Res call({
+ String id, String name
+});
+
+
+
+
+}
+/// @nodoc
+class __$OrderParticipantViewCopyWithImpl<$Res>
+    implements _$OrderParticipantViewCopyWith<$Res> {
+  __$OrderParticipantViewCopyWithImpl(this._self, this._then);
+
+  final _OrderParticipantView _self;
+  final $Res Function(_OrderParticipantView) _then;
+
+/// Create a copy of OrderParticipantView
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,}) {
+  return _then(_OrderParticipantView(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
 mixin _$OrderView {
 
- String get id; String get status; List<OrderItemView> get items; int? get subtotalCents; int? get totalCents; String? get trackingToken; TableReference? get table;
+ String get id; String get status; String? get customerName; DateTime? get createdAt; List<OrderItemView> get items; int? get subtotalCents; int? get totalCents; String? get trackingToken; TableReference? get table; OrderParticipantView? get tableOrderParticipant;
 /// Create a copy of OrderView
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -3171,20 +3450,20 @@ $OrderViewCopyWith<OrderView> get copyWith => _$OrderViewCopyWithImpl<OrderView>
 @override
 bool operator ==(Object other) {
   final _this = this as OrderView;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OrderView&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.status, _this.status) || other.status == _this.status)&&const DeepCollectionEquality().equals(other.items, _this.items)&&(identical(other.subtotalCents, _this.subtotalCents) || other.subtotalCents == _this.subtotalCents)&&(identical(other.totalCents, _this.totalCents) || other.totalCents == _this.totalCents)&&(identical(other.trackingToken, _this.trackingToken) || other.trackingToken == _this.trackingToken)&&(identical(other.table, _this.table) || other.table == _this.table));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OrderView&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.customerName, _this.customerName) || other.customerName == _this.customerName)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&const DeepCollectionEquality().equals(other.items, _this.items)&&(identical(other.subtotalCents, _this.subtotalCents) || other.subtotalCents == _this.subtotalCents)&&(identical(other.totalCents, _this.totalCents) || other.totalCents == _this.totalCents)&&(identical(other.trackingToken, _this.trackingToken) || other.trackingToken == _this.trackingToken)&&(identical(other.table, _this.table) || other.table == _this.table)&&(identical(other.tableOrderParticipant, _this.tableOrderParticipant) || other.tableOrderParticipant == _this.tableOrderParticipant));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as OrderView;
-  return Object.hash(runtimeType,_this.id,_this.status,const DeepCollectionEquality().hash(_this.items),_this.subtotalCents,_this.totalCents,_this.trackingToken,_this.table);
+  return Object.hash(runtimeType,_this.id,_this.status,_this.customerName,_this.createdAt,const DeepCollectionEquality().hash(_this.items),_this.subtotalCents,_this.totalCents,_this.trackingToken,_this.table,_this.tableOrderParticipant);
 }
 
 @override
 String toString() {
   final _this = this as OrderView;
-  return 'OrderView(id: ${_this.id}, status: ${_this.status}, items: ${_this.items}, subtotalCents: ${_this.subtotalCents}, totalCents: ${_this.totalCents}, trackingToken: ${_this.trackingToken}, table: ${_this.table})';
+  return 'OrderView(id: ${_this.id}, status: ${_this.status}, customerName: ${_this.customerName}, createdAt: ${_this.createdAt}, items: ${_this.items}, subtotalCents: ${_this.subtotalCents}, totalCents: ${_this.totalCents}, trackingToken: ${_this.trackingToken}, table: ${_this.table}, tableOrderParticipant: ${_this.tableOrderParticipant})';
 }
 
 
@@ -3195,11 +3474,11 @@ abstract mixin class $OrderViewCopyWith<$Res>  {
   factory $OrderViewCopyWith(OrderView value, $Res Function(OrderView) _then) = _$OrderViewCopyWithImpl;
 @useResult
 $Res call({
- String id, String status, List<OrderItemView> items, int? subtotalCents, int? totalCents, String? trackingToken, TableReference? table
+ String id, String status, String? customerName, DateTime? createdAt, List<OrderItemView> items, int? subtotalCents, int? totalCents, String? trackingToken, TableReference? table, OrderParticipantView? tableOrderParticipant
 });
 
 
-$TableReferenceCopyWith<$Res>? get table;
+$TableReferenceCopyWith<$Res>? get table;$OrderParticipantViewCopyWith<$Res>? get tableOrderParticipant;
 
 }
 /// @nodoc
@@ -3212,16 +3491,19 @@ class _$OrderViewCopyWithImpl<$Res>
 
 /// Create a copy of OrderView
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? status = null,Object? items = null,Object? subtotalCents = freezed,Object? totalCents = freezed,Object? trackingToken = freezed,Object? table = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? status = null,Object? customerName = freezed,Object? createdAt = freezed,Object? items = null,Object? subtotalCents = freezed,Object? totalCents = freezed,Object? trackingToken = freezed,Object? table = freezed,Object? tableOrderParticipant = freezed,}) {
   return _then(OrderView(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as String,items: null == items ? _self.items : items // ignore: cast_nullable_to_non_nullable
+as String,customerName: freezed == customerName ? _self.customerName : customerName // ignore: cast_nullable_to_non_nullable
+as String?,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,items: null == items ? _self.items : items // ignore: cast_nullable_to_non_nullable
 as List<OrderItemView>,subtotalCents: freezed == subtotalCents ? _self.subtotalCents : subtotalCents // ignore: cast_nullable_to_non_nullable
 as int?,totalCents: freezed == totalCents ? _self.totalCents : totalCents // ignore: cast_nullable_to_non_nullable
 as int?,trackingToken: freezed == trackingToken ? _self.trackingToken : trackingToken // ignore: cast_nullable_to_non_nullable
 as String?,table: freezed == table ? _self.table : table // ignore: cast_nullable_to_non_nullable
-as TableReference?,
+as TableReference?,tableOrderParticipant: freezed == tableOrderParticipant ? _self.tableOrderParticipant : tableOrderParticipant // ignore: cast_nullable_to_non_nullable
+as OrderParticipantView?,
   ));
 }
 /// Create a copy of OrderView
@@ -3235,6 +3517,18 @@ $TableReferenceCopyWith<$Res>? get table {
 
   return $TableReferenceCopyWith<$Res>(_self.table!, (value) {
     return _then(_self.copyWith(table: value));
+  });
+}/// Create a copy of OrderView
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$OrderParticipantViewCopyWith<$Res>? get tableOrderParticipant {
+    if (_self.tableOrderParticipant == null) {
+    return null;
+  }
+
+  return $OrderParticipantViewCopyWith<$Res>(_self.tableOrderParticipant!, (value) {
+    return _then(_self.copyWith(tableOrderParticipant: value));
   });
 }
 }
@@ -3318,10 +3612,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String status,  List<OrderItemView> items,  int? subtotalCents,  int? totalCents,  String? trackingToken,  TableReference? table)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String status,  String? customerName,  DateTime? createdAt,  List<OrderItemView> items,  int? subtotalCents,  int? totalCents,  String? trackingToken,  TableReference? table,  OrderParticipantView? tableOrderParticipant)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _OrderView() when $default != null:
-return $default(_that.id,_that.status,_that.items,_that.subtotalCents,_that.totalCents,_that.trackingToken,_that.table);case _:
+return $default(_that.id,_that.status,_that.customerName,_that.createdAt,_that.items,_that.subtotalCents,_that.totalCents,_that.trackingToken,_that.table,_that.tableOrderParticipant);case _:
   return orElse();
 
 }
@@ -3339,10 +3633,10 @@ return $default(_that.id,_that.status,_that.items,_that.subtotalCents,_that.tota
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String status,  List<OrderItemView> items,  int? subtotalCents,  int? totalCents,  String? trackingToken,  TableReference? table)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String status,  String? customerName,  DateTime? createdAt,  List<OrderItemView> items,  int? subtotalCents,  int? totalCents,  String? trackingToken,  TableReference? table,  OrderParticipantView? tableOrderParticipant)  $default,) {final _that = this;
 switch (_that) {
 case _OrderView():
-return $default(_that.id,_that.status,_that.items,_that.subtotalCents,_that.totalCents,_that.trackingToken,_that.table);case _:
+return $default(_that.id,_that.status,_that.customerName,_that.createdAt,_that.items,_that.subtotalCents,_that.totalCents,_that.trackingToken,_that.table,_that.tableOrderParticipant);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -3359,10 +3653,10 @@ return $default(_that.id,_that.status,_that.items,_that.subtotalCents,_that.tota
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String status,  List<OrderItemView> items,  int? subtotalCents,  int? totalCents,  String? trackingToken,  TableReference? table)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String status,  String? customerName,  DateTime? createdAt,  List<OrderItemView> items,  int? subtotalCents,  int? totalCents,  String? trackingToken,  TableReference? table,  OrderParticipantView? tableOrderParticipant)?  $default,) {final _that = this;
 switch (_that) {
 case _OrderView() when $default != null:
-return $default(_that.id,_that.status,_that.items,_that.subtotalCents,_that.totalCents,_that.trackingToken,_that.table);case _:
+return $default(_that.id,_that.status,_that.customerName,_that.createdAt,_that.items,_that.subtotalCents,_that.totalCents,_that.trackingToken,_that.table,_that.tableOrderParticipant);case _:
   return null;
 
 }
@@ -3374,11 +3668,13 @@ return $default(_that.id,_that.status,_that.items,_that.subtotalCents,_that.tota
 @JsonSerializable()
 
 class _OrderView implements OrderView {
-  const _OrderView({required this.id, required this.status,  List<OrderItemView> items = const [], this.subtotalCents, this.totalCents, this.trackingToken, this.table}): _items = items;
+  const _OrderView({required this.id, required this.status, this.customerName, this.createdAt,  List<OrderItemView> items = const [], this.subtotalCents, this.totalCents, this.trackingToken, this.table, this.tableOrderParticipant}): _items = items;
   factory _OrderView.fromJson(Map<String, dynamic> json) => _$OrderViewFromJson(json);
 
 @override final  String id;
 @override final  String status;
+@override final  String? customerName;
+@override final  DateTime? createdAt;
  final  List<OrderItemView> _items;
 @override@JsonKey() List<OrderItemView> get items {
   if (_items is EqualUnmodifiableListView) return _items;
@@ -3390,6 +3686,7 @@ class _OrderView implements OrderView {
 @override final  int? totalCents;
 @override final  String? trackingToken;
 @override final  TableReference? table;
+@override final  OrderParticipantView? tableOrderParticipant;
 
 /// Create a copy of OrderView
 /// with the given fields replaced by the non-null parameter values.
@@ -3404,18 +3701,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OrderView&&(identical(other.id, id) || other.id == id)&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.subtotalCents, subtotalCents) || other.subtotalCents == subtotalCents)&&(identical(other.totalCents, totalCents) || other.totalCents == totalCents)&&(identical(other.trackingToken, trackingToken) || other.trackingToken == trackingToken)&&(identical(other.table, table) || other.table == table));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OrderView&&(identical(other.id, id) || other.id == id)&&(identical(other.status, status) || other.status == status)&&(identical(other.customerName, customerName) || other.customerName == customerName)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.subtotalCents, subtotalCents) || other.subtotalCents == subtotalCents)&&(identical(other.totalCents, totalCents) || other.totalCents == totalCents)&&(identical(other.trackingToken, trackingToken) || other.trackingToken == trackingToken)&&(identical(other.table, table) || other.table == table)&&(identical(other.tableOrderParticipant, tableOrderParticipant) || other.tableOrderParticipant == tableOrderParticipant));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,status,const DeepCollectionEquality().hash(_items),subtotalCents,totalCents,trackingToken,table);
+    return Object.hash(runtimeType,id,status,customerName,createdAt,const DeepCollectionEquality().hash(_items),subtotalCents,totalCents,trackingToken,table,tableOrderParticipant);
 }
 
 @override
 String toString() {
-    return 'OrderView(id: $id, status: $status, items: $items, subtotalCents: $subtotalCents, totalCents: $totalCents, trackingToken: $trackingToken, table: $table)';
+    return 'OrderView(id: $id, status: $status, customerName: $customerName, createdAt: $createdAt, items: $items, subtotalCents: $subtotalCents, totalCents: $totalCents, trackingToken: $trackingToken, table: $table, tableOrderParticipant: $tableOrderParticipant)';
 }
 
 
@@ -3426,11 +3723,11 @@ abstract mixin class _$OrderViewCopyWith<$Res> implements $OrderViewCopyWith<$Re
   factory _$OrderViewCopyWith(_OrderView value, $Res Function(_OrderView) _then) = __$OrderViewCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String status, List<OrderItemView> items, int? subtotalCents, int? totalCents, String? trackingToken, TableReference? table
+ String id, String status, String? customerName, DateTime? createdAt, List<OrderItemView> items, int? subtotalCents, int? totalCents, String? trackingToken, TableReference? table, OrderParticipantView? tableOrderParticipant
 });
 
 
-@override $TableReferenceCopyWith<$Res>? get table;
+@override $TableReferenceCopyWith<$Res>? get table;@override $OrderParticipantViewCopyWith<$Res>? get tableOrderParticipant;
 
 }
 /// @nodoc
@@ -3443,16 +3740,19 @@ class __$OrderViewCopyWithImpl<$Res>
 
 /// Create a copy of OrderView
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? status = null,Object? items = null,Object? subtotalCents = freezed,Object? totalCents = freezed,Object? trackingToken = freezed,Object? table = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? status = null,Object? customerName = freezed,Object? createdAt = freezed,Object? items = null,Object? subtotalCents = freezed,Object? totalCents = freezed,Object? trackingToken = freezed,Object? table = freezed,Object? tableOrderParticipant = freezed,}) {
   return _then(_OrderView(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as String,items: null == items ? _self._items : items // ignore: cast_nullable_to_non_nullable
+as String,customerName: freezed == customerName ? _self.customerName : customerName // ignore: cast_nullable_to_non_nullable
+as String?,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,items: null == items ? _self._items : items // ignore: cast_nullable_to_non_nullable
 as List<OrderItemView>,subtotalCents: freezed == subtotalCents ? _self.subtotalCents : subtotalCents // ignore: cast_nullable_to_non_nullable
 as int?,totalCents: freezed == totalCents ? _self.totalCents : totalCents // ignore: cast_nullable_to_non_nullable
 as int?,trackingToken: freezed == trackingToken ? _self.trackingToken : trackingToken // ignore: cast_nullable_to_non_nullable
 as String?,table: freezed == table ? _self.table : table // ignore: cast_nullable_to_non_nullable
-as TableReference?,
+as TableReference?,tableOrderParticipant: freezed == tableOrderParticipant ? _self.tableOrderParticipant : tableOrderParticipant // ignore: cast_nullable_to_non_nullable
+as OrderParticipantView?,
   ));
 }
 
@@ -3467,6 +3767,18 @@ $TableReferenceCopyWith<$Res>? get table {
 
   return $TableReferenceCopyWith<$Res>(_self.table!, (value) {
     return _then(_self.copyWith(table: value));
+  });
+}/// Create a copy of OrderView
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$OrderParticipantViewCopyWith<$Res>? get tableOrderParticipant {
+    if (_self.tableOrderParticipant == null) {
+    return null;
+  }
+
+  return $OrderParticipantViewCopyWith<$Res>(_self.tableOrderParticipant!, (value) {
+    return _then(_self.copyWith(tableOrderParticipant: value));
   });
 }
 }

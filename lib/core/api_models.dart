@@ -138,6 +138,8 @@ abstract class OrderItemView with _$OrderItemView {
     String? name,
     required int quantity,
     String? productNameSnapshot,
+    String? participantNameSnapshot,
+    String? observation,
     int? unitPriceCents,
     int? lineTotalCents,
   }) = _OrderItemView;
@@ -147,15 +149,29 @@ abstract class OrderItemView with _$OrderItemView {
 }
 
 @freezed
+abstract class OrderParticipantView with _$OrderParticipantView {
+  const factory OrderParticipantView({
+    required String id,
+    required String name,
+  }) = _OrderParticipantView;
+
+  factory OrderParticipantView.fromJson(Map<String, dynamic> json) =>
+      _$OrderParticipantViewFromJson(json);
+}
+
+@freezed
 abstract class OrderView with _$OrderView {
   const factory OrderView({
     required String id,
     required String status,
+    String? customerName,
+    DateTime? createdAt,
     @Default([]) List<OrderItemView> items,
     int? subtotalCents,
     int? totalCents,
     String? trackingToken,
     TableReference? table,
+    OrderParticipantView? tableOrderParticipant,
   }) = _OrderView;
 
   factory OrderView.fromJson(Map<String, dynamic> json) =>
