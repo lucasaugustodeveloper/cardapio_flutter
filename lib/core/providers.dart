@@ -6,6 +6,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'api_client.dart';
 import 'app_config.dart';
+import 'admin_menu_repository.dart';
 import 'auth_repository.dart';
 import 'credential_store.dart';
 import 'menu_repository.dart';
@@ -110,6 +111,9 @@ final apiClientProvider = Provider<ApiClient>(
 
 final menuRepositoryProvider = Provider<MenuRepository>(
   (ref) => MenuRepository(ref.watch(apiClientProvider).dio),
+);
+final adminMenuRepositoryProvider = Provider<AdminMenuRepository>(
+  (ref) => AdminMenuRepository(ref.watch(apiClientProvider).dio),
 );
 final orderRepositoryProvider = Provider<OrderRepository>(
   (ref) => OrderRepository(ref.watch(apiClientProvider).dio),

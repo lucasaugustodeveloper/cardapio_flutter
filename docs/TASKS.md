@@ -95,11 +95,11 @@ Este backlog cobre somente o app Flutter Android. A API pronta é consumida conf
 
 ## 3. Administração do cardápio
 
-- [ ] **T2.1** Implementar telas de listagem, criação e edição de categorias
-  - [ ] Listar categorias existentes para usuários autorizados
-  - [ ] Criar categoria com campos aceitos pela API
-  - [ ] Editar categoria existente e refletir o resultado da API na lista
-  - [ ] Validar campos no formulário e apresentar erros retornados pela API
+- [x] **T2.1** Implementar telas de listagem, criação e edição de categorias
+  - [x] Listar categorias existentes para usuários autorizados
+  - [x] Criar categoria com campos aceitos pela API
+  - [x] Editar categoria existente e refletir o resultado da API na lista
+  - [x] Validar campos no formulário e apresentar erros retornados pela API
 - [ ] **T2.2** Implementar telas de listagem, criação e edição de produtos
   - [ ] Listar produtos administrativos com categoria, preço e disponibilidade
   - [ ] Criar produto com campos aceitos pela API e preço tratado em centavos

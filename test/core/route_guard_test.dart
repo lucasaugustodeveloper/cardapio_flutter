@@ -6,6 +6,10 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('requires login for staff routes', () {
     expect(redirectForSession('/admin', const AsyncData(null)), '/login');
+    expect(
+      redirectForSession('/admin/cardapio/categorias', const AsyncData(null)),
+      '/login',
+    );
     expect(redirectForSession('/mesa/qr-token', const AsyncData(null)), isNull);
   });
 
@@ -15,7 +19,18 @@ void main() {
     );
     expect(redirectForSession('/login', kitchen), '/cozinha');
     expect(redirectForSession('/admin', kitchen), '/cozinha');
+    expect(
+      redirectForSession('/admin/cardapio/categorias', kitchen),
+      '/cozinha',
+    );
     expect(redirectForSession('/cozinha', kitchen), isNull);
+  });
+
+  test('allows owners and managers to open nested administration routes', () {
+    const owner = AsyncData(
+      StoredAdminSession(accessToken: 'token', role: 'OWNER'),
+    );
+    expect(redirectForSession('/admin/cardapio/categorias', owner), isNull);
   });
 
   test('holds protected navigation while restoring the session', () {

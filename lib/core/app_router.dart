@@ -8,6 +8,7 @@ import '../customer/customer_entry_page.dart';
 import '../customer/table_entry_page.dart';
 import '../customer/table_session_page.dart';
 import '../customer/order_tracking_page.dart';
+import '../admin/category_management_page.dart';
 import 'app_config.dart';
 import 'providers.dart';
 import 'route_guard.dart';
@@ -69,6 +70,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const _StaffPage(title: 'Administração'),
       ),
       GoRoute(
+        path: '/admin/cardapio/categorias',
+        builder: (_, _) => const CategoryManagementPage(),
+      ),
+      GoRoute(
         path: '/salao',
         builder: (_, _) => const _StaffPage(title: 'Salão'),
       ),
@@ -109,7 +114,28 @@ class _PlaceholderPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text(title)),
-    body: const Center(child: Text('Esta área ainda não está disponível.')),
+    body: title == 'Administração'
+        ? Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 560),
+              child: ListView(
+                shrinkWrap: true,
+                padding: const EdgeInsets.all(16),
+                children: [
+                  Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.restaurant_menu),
+                      title: const Text('Categorias do cardápio'),
+                      subtitle: const Text('Criar e editar categorias'),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => context.go('/admin/cardapio/categorias'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          )
+        : const Center(child: Text('Esta área ainda não está disponível.')),
   );
 }
 

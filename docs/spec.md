@@ -167,6 +167,13 @@ The app uses the roles returned at sign-in: `OWNER`, `MANAGER`, `WAITER`, and `K
 - Add, edit, and remove products and categories.
 - Update availability and prices.
 
+Category administration uses `GET /categories` (Bearer token attached when an
+admin session exists), `POST /categories` with `{ "name": string }`, and
+`PUT /categories/{id}` with `{ "name": string }`. Category names are required;
+the API trims surrounding whitespace and returns validation errors as JSON.
+Read responses include products; create and update responses return the
+category without products. Only OWNER and MANAGER can create or update.
+
 ### Order Workflow
 
 - Public digital menu allows clients to place orders.

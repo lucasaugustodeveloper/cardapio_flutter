@@ -14,7 +14,10 @@ String? redirectForSession(
   AsyncValue<StoredAdminSession?> session,
 ) {
   final protected =
-      location == '/admin' || location == '/salao' || location == '/cozinha';
+      location == '/admin' ||
+      location.startsWith('/admin/') ||
+      location == '/salao' ||
+      location == '/cozinha';
   if (session.isLoading && protected) return '/carregando';
   final current = session.value;
   if (current == null) {
@@ -23,12 +26,13 @@ String? redirectForSession(
   if (location == '/login' || location == '/carregando') {
     return homeForRole(current.role);
   }
-  final allowed = switch (location) {
-    '/admin' => {'OWNER', 'MANAGER'},
-    '/salao' => {'OWNER', 'MANAGER', 'WAITER'},
-    '/cozinha' => {'OWNER', 'MANAGER', 'KITCHEN'},
-    _ => const <String>{},
-  };
+  final allowed = location == '/admin' || location.startsWith('/admin/')
+      ? {'OWNER', 'MANAGER'}
+      : switch (location) {
+          '/salao' => {'OWNER', 'MANAGER', 'WAITER'},
+          '/cozinha' => {'OWNER', 'MANAGER', 'KITCHEN'},
+          _ => const <String>{},
+        };
   return protected && !allowed.contains(current.role)
       ? homeForRole(current.role)
       : null;
