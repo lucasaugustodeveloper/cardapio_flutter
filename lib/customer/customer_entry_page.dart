@@ -129,6 +129,33 @@ class _CustomerEntryPageState extends State<CustomerEntryPage> {
                   ),
                 ),
               ),
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 900),
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      horizontalPadding,
+                      0,
+                      horizontalPadding,
+                      16,
+                    ),
+                    child: SizedBox(
+                      width: double.infinity,
+                      height: 48,
+                      child: OutlinedButton.icon(
+                        onPressed: () => context.go('/login'),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: _accent,
+                          side: const BorderSide(color: _accent),
+                          shape: const StadiumBorder(),
+                        ),
+                        icon: const Icon(Icons.admin_panel_settings_outlined),
+                        label: const Text('Login administrativo'),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ],
           );
         },

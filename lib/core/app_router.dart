@@ -99,9 +99,20 @@ class _HomePage extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Cardápio Digital')),
     body: Center(
-      child: TextButton(
-        onPressed: () => context.go('/login'),
-        child: const Text('Acesso da equipe'),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 400),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: SizedBox(
+            width: double.infinity,
+            height: 56,
+            child: FilledButton.icon(
+              onPressed: () => context.go('/login'),
+              icon: const Icon(Icons.admin_panel_settings_outlined),
+              label: const Text('Login administrativo'),
+            ),
+          ),
+        ),
       ),
     ),
   );
