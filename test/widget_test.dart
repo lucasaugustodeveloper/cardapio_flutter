@@ -1,5 +1,6 @@
 import 'package:cardapio_flutter/main.dart';
 import 'package:cardapio_flutter/core/app_config.dart';
+import 'package:cardapio_flutter/customer/table_entry_page.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -43,9 +44,12 @@ void main() {
     await tester.tap(find.text('Ver cardápio'));
     await tester.pumpAndSettle();
 
-    expect(find.text('cardápio'), findsOneWidget);
-    expect(find.byType(Text), findsOneWidget);
-    expect(find.byType(AppBar), findsNothing);
+    expect(find.byType(TableEntryPage), findsOneWidget);
+    expect(
+      tester.widget<TableEntryPage>(find.byType(TableEntryPage)).token,
+      'ABC123',
+    );
+    expect(find.text('Cardápio'), findsOneWidget);
     expect(find.byType(Scaffold), findsOneWidget);
     expect(find.byType(FloatingActionButton), findsNothing);
     expect(find.text('Flutter Demo Home Page'), findsNothing);

@@ -31,7 +31,7 @@ class _CustomerEntryPageState extends State<CustomerEntryPage> {
 
   void _continue() {
     if (!_canContinue) return;
-    context.go('/cardapio');
+    context.go('/mesa/${Uri.encodeComponent(_token.text.trim())}');
   }
 
   @override
